@@ -28,12 +28,19 @@ module.exports = (req, res) => {
     exams: {
       N5: summarize(exams.N5),
       N4: summarize(exams.N4),
+      N3: summarize(exams.N3),
+      N2: summarize(exams.N2),
+      N1: summarize(exams.N1),
     },
     stats: {
       vocab_total: vocabBank.length,
       grammar_total: grammarBank.length,
       n5_exams: exams.N5.length,
       n4_exams: exams.N4.length,
+      n3_exams: exams.N3.length,
+      n2_exams: exams.N2.length,
+      n1_exams: exams.N1.length,
+      total_exams: exams.N5.length + exams.N4.length + exams.N3.length + exams.N2.length + exams.N1.length,
     },
   });
 };

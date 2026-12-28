@@ -7,14 +7,17 @@ let cache = null;
 
 function loadStore() {
   if (cache) return cache;
-  const examsN5 = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'exams_n5.json'), 'utf8'));
-  const examsN4 = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'exams_n4.json'), 'utf8'));
-  const vocabBank = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'vocab_bank.json'), 'utf8'));
-  const grammarBank = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'grammar_bank.json'), 'utf8'));
+  const loadJson = (fn) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, fn), 'utf8'));
   cache = {
-    exams: { N5: examsN5, N4: examsN4 },
-    vocabBank,
-    grammarBank,
+    exams: {
+      N5: loadJson('exams_n5.json'),
+      N4: loadJson('exams_n4.json'),
+      N3: loadJson('exams_n3.json'),
+      N2: loadJson('exams_n2.json'),
+      N1: loadJson('exams_n1.json'),
+    },
+    vocabBank: loadJson('vocab_bank.json'),
+    grammarBank: loadJson('grammar_bank.json'),
   };
   return cache;
 }

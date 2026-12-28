@@ -159,7 +159,10 @@ button, select, input { font-family: inherit; }
 }
 .lvl-N5 { background: #dbeafe; color: #1e40af; }
 .lvl-N4 { background: #dcfce7; color: #166534; }
-.lvl-GEN { background: #fef3c7; color: #92400e; }
+.lvl-N3 { background: #fef3c7; color: #92400e; }
+.lvl-N2 { background: #f3e8ff; color: #6b21a8; }
+.lvl-N1 { background: #fee2e2; color: #991b1b; }
+.lvl-GEN { background: #e0f2fe; color: #075985; }
 .gen-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -395,23 +398,7 @@ button, select, input { font-family: inherit; }
       </div>
     </div>
 
-    <div class="cards-grid">
-      <div class="card">
-        <span class="badge-lvl lvl-N5">BỘ 11 ĐỀ CHUẨN JLPT N5</span>
-        <h2>Đề thi thử JLPT N5 (Đề 01 → 11)</h2>
-        <p>55 câu chuẩn cấu trúc thật: Từ vựng &amp; Kanji (27), Ngữ pháp gồm ★ &amp; đoạn văn (21), Đọc hiểu 3 dạng (7). Thời gian: 65 phút.</p>
-        <div id="n5ExamPicker" class="sec-tabs" style="margin-bottom:12px;"></div>
-        <button id="btnStartN5" class="btn btn-primary" onclick="startSelectedPreset('N5')">▶ Bắt đầu thi <span id="n5SelectedLabel">Đề số 01</span> (65 phút)</button>
-      </div>
-
-      <div class="card">
-        <span class="badge-lvl lvl-N4">BỘ 11 ĐỀ CHUẨN JLPT N4</span>
-        <h2>Đề thi thử JLPT N4 (Đề 01 → 11)</h2>
-        <p>61 câu chuẩn cấu trúc thật: Từ vựng gồm Cách dùng từ 用法 (32), Ngữ pháp gồm ★ &amp; đoạn văn (21), Đọc hiểu 3 dạng (8). Thời gian: 85 phút.</p>
-        <div id="n4ExamPicker" class="sec-tabs" style="margin-bottom:12px;"></div>
-        <button id="btnStartN4" class="btn btn-accent" onclick="startSelectedPreset('N4')">▶ Bắt đầu thi <span id="n4SelectedLabel">Đề số 01</span> (85 phút)</button>
-      </div>
-    </div>
+    <div class="cards-grid" id="presetCardsGrid"></div>
 
     <div class="card">
       <span class="badge-lvl lvl-GEN">BỘ SINH ĐỀ NGẪU NHIÊN N5 → N1 (SERVER-SIDE)</span>
@@ -489,8 +476,15 @@ button, select, input { font-family: inherit; }
 </main>
 
 <script>
-let metaData = { exams: { N5: [], N4: [] }, stats: {} };
-let selectedPresetIdx = { N5: 0, N4: 0 };
+let metaData = { exams: { N5: [], N4: [], N3: [], N2: [], N1: [] }, stats: {} };
+let selectedPresetIdx = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
+const LEVEL_META = [
+  { lvl: 'N5', desc: '55 câu/đề · Từ vựng & Kanji (27), Ngữ pháp ★ & đoạn văn (21), Đọc hiểu (7). Thời gian: 65 phút.', time: 65, btnCls: 'btn-primary' },
+  { lvl: 'N4', desc: '61 câu/đề · Từ vựng gồm 用法 (32), Ngữ pháp ★ & đoạn văn (21), Đọc hiểu (8). Thời gian: 85 phút.', time: 85, btnCls: 'btn-accent' },
+  { lvl: 'N3', desc: '55 câu/đề · Từ vựng & 用法 (27), Ngữ pháp N3 ★ & đoạn văn (20), Đọc hiểu (8). Thời gian: 95 phút.', time: 95, btnCls: 'btn-primary' },
+  { lvl: 'N2', desc: '55 câu/đề · Từ vựng & 用法 (27), Ngữ pháp N2 ★ & đoạn văn (20), Đọc hiểu (8). Thời gian: 105 phút.', time: 105, btnCls: 'btn-accent' },
+  { lvl: 'N1', desc: '55 câu/đề · Từ vựng học thuật (27), Ngữ pháp N1 ★ & đoạn văn (20), Đọc hiểu (8). Thời gian: 110 phút.', time: 110, btnCls: 'btn-primary' },
+];
 let currentExam = null;
 let currentModeInfo = null;
 let randomSessionToken = null;
@@ -549,20 +543,30 @@ async function apiFetch(url, options = {}) {
 
 function renderPresetPickers() {
   const scores = getSavedScores();
-  for (const lvl of ['N5', 'N4']) {
-    const list = (metaData.exams && metaData.exams[lvl]) || [];
-    const el = document.getElementById(lvl.toLowerCase() + 'ExamPicker');
-    if (!el) continue;
-    el.innerHTML = list.map((ex, i) => {
+  const grid = document.getElementById('presetCardsGrid');
+  if (!grid) return;
+  grid.innerHTML = LEVEL_META.map(cfg => {
+    const list = (metaData.exams && metaData.exams[cfg.lvl]) || [];
+    if (!list.length) return '';
+    const sel = selectedPresetIdx[cfg.lvl] || 0;
+    const btns = list.map((ex, i) => {
       const num = String(i + 1).padStart(2, '0');
       const sc = scores[ex.exam_id];
       const badge = sc ? ` (${sc.pct}%)` : '';
-      const active = selectedPresetIdx[lvl] === i ? 'active' : '';
-      return `<button class="sec-tab ${active}" style="padding:5px 11px;font-size:0.82rem;" onclick="pickPreset('${lvl}', ${i})">Đề ${num}${badge}</button>`;
+      const active = sel === i ? 'active' : '';
+      return `<button class="sec-tab ${active}" style="padding:4px 10px;font-size:0.8rem;" onclick="pickPreset('${cfg.lvl}', ${i})">Đề ${num}${badge}</button>`;
     }).join('');
-    const lbl = document.getElementById(lvl.toLowerCase() + 'SelectedLabel');
-    if (lbl) lbl.textContent = `Đề số ${String(selectedPresetIdx[lvl] + 1).padStart(2, '0')}`;
-  }
+    const selNum = String(sel + 1).padStart(2, '0');
+    return `
+      <div class="card">
+        <span class="badge-lvl lvl-${cfg.lvl}">BỘ ${list.length} ĐỀ CHUẨN JLPT ${cfg.lvl}</span>
+        <h2>Đề thi thử JLPT ${cfg.lvl} (Đề 01 → ${String(list.length).padStart(2, '0')})</h2>
+        <p>${cfg.desc}</p>
+        <div id="${cfg.lvl.toLowerCase()}ExamPicker" class="sec-tabs" style="margin-bottom:12px;">${btns}</div>
+        <button id="btnStart${cfg.lvl}" class="btn ${cfg.btnCls}" onclick="startSelectedPreset('${cfg.lvl}')">▶ Bắt đầu thi ${cfg.lvl} Đề ${selNum} (${cfg.time} phút)</button>
+      </div>
+    `;
+  }).join('');
 }
 
 function pickPreset(lvl, idx) {
@@ -575,7 +579,7 @@ async function initHome() {
     metaData = await apiFetch('/api/meta');
     const st = metaData.stats || {};
     document.getElementById('bankStats').innerHTML = [
-      `<span class="stat-chip">📝 ${st.n5_exams || 0} Đề chuẩn N5 + ${st.n4_exams || 0} Đề chuẩn N4</span>`,
+      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề chuẩn N5 → N1 (N5:${st.n5_exams} · N4:${st.n4_exams} · N3:${st.n3_exams} · N2:${st.n2_exams} · N1:${st.n1_exams})</span>`,
       `<span class="stat-chip">📚 Từ vựng: ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ (N5–N1)</span>`,
       `<span class="stat-chip">📘 Ngữ pháp: ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu (N5–N1)</span>`
     ].join('');
