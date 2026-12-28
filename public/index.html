@@ -2360,7 +2360,7 @@ function renderHomeExams() {
   document.getElementById('examSourceBar').innerHTML = `
     <div class="source-pills">
       <button type="button" class="source-pill ${activeExamSource === 'past' ? 'active' : ''}" onclick="selectExamSource('past')">
-        🏛 Đề thi thật 2010–2026 · Có Nghe 🎧 (${pastList.length})
+        🏛 Đề thi thật 2010–2026 (${pastList.length})
       </button>
       <button type="button" class="source-pill ${activeExamSource === 'preset' ? 'active' : ''}" onclick="selectExamSource('preset')">
         📘 Bộ đề luyện tập giải thích Việt (${presetList.length})
@@ -2472,7 +2472,7 @@ async function initHome() {
     metaData = await apiFetch('/api/meta');
     const st = metaData.stats || {};
     document.getElementById('bankStats').innerHTML = [
-      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề (gồm ${st.past_exams_total || 0} đề thi thật có Nghe 🎧)</span>`,
+      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề (gồm ${st.past_exams_total || 0} đề thi thật)</span>`,
       `<span class="stat-chip">📚 ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
       `<span class="stat-chip">📘 ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu ngữ pháp</span>`,
       `<span class="stat-chip">漢 ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
