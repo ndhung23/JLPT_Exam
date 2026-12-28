@@ -97,15 +97,20 @@
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   font-family: "Plus Jakarta Sans", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+.q-prompt, .passage-box, .opt-btn, .exp-box, .script-box, .vocab-card, .grammar-card {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 button, select, input { font-family: inherit; }
 button:focus-visible, select:focus-visible, input:focus-visible {
@@ -1047,7 +1052,13 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
 @media (max-width: 960px) {
   .exam-layout { grid-template-columns: 1fr; }
-  .mobile-nav-fab.visible { display: inline-flex; }
+  .mobile-nav-fab.visible {
+    display: inline-flex;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .scroll-top-btn {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
   .nav-sidebar {
     position: fixed;
     left: 0;
@@ -1057,10 +1068,20 @@ button:focus-visible, select:focus-visible, input:focus-visible {
     z-index: 60;
     border-radius: 20px 20px 0 0;
     max-height: 82vh;
+    padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     transform: translateY(105%);
     transition: transform 0.24s ease;
     box-shadow: var(--shadow-lg);
+  }
+  .nav-sidebar::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 0 auto 12px;
   }
   .nav-sidebar.drawer-open { transform: translateY(0); }
   .nav-close-btn { display: inline-flex; }
@@ -1906,18 +1927,215 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
-  .topbar { padding: 8px 14px; }
-  .brand-title { font-size: 0.92rem; max-width: 210px; }
+  /* Prevent iOS Safari zoom on input/select focus */
+  input, select, textarea { font-size: 16px !important; }
+
+  /* Compact sticky topbar */
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand { gap: 8px; flex: 1 1 auto; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 8px; }
+  .brand-title { font-size: 0.9rem; max-width: 190px; }
   .brand-sub { display: none; }
-  .container { padding: 16px 14px 86px; }
-  .hero { padding: 20px 18px; border-radius: 16px; }
-  .hero-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .hero-logo { width: 58px; height: 58px; border-radius: 14px; }
-  .hero h1 { font-size: 1.35rem; }
-  .panel { padding: 16px; border-radius: 15px; }
-  .exam-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .exam-item { padding: 12px; }
-  .q-card { padding: 14px; }
+  .topbar-right {
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .topbar-right .btn-sm { padding: 6px 9px; font-size: 0.78rem; }
+  .timer-pill { font-size: 0.85rem; padding: 5px 10px; }
+  .font-ctrl button { padding: 5px 7px; font-size: 0.76rem; }
+
+  /* Exam mode: keep topbar controls neat across 2 slim rows */
+  body.in-exam .topbar { gap: 6px; }
+  body.in-exam .brand { flex: 1 1 55%; }
+  body.in-exam .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Container & Hero */
+  .container { padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .hero { padding: 18px 16px; border-radius: 16px; margin-bottom: 16px; }
+  .hero::after { font-size: 5.5rem; right: 12px; bottom: -14px; }
+  .hero-inner { flex-direction: row; align-items: center; gap: 13px; }
+  .hero-logo { width: 52px; height: 52px; border-radius: 13px; }
+  .hero h1 { font-size: 1.2rem; line-height: 1.25; }
+  .hero p { font-size: 0.84rem; line-height: 1.5; }
+  .stats-strip { gap: 6px; margin-top: 12px; }
+  .stat-chip { font-size: 0.74rem; padding: 4px 9px; }
+
+  /* 3-tab Mode Bar: clean equal 3 columns like native mobile tab bar */
+  .mode-bar { margin-bottom: 14px; gap: 8px; }
+  .segmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 3px;
+  }
+  .seg-btn {
+    padding: 9px 4px;
+    font-size: 0.77rem;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main panel */
+  .panel { padding: 14px 12px; border-radius: 15px; }
+
+  /* 5 Level Tabs: single sleek 5-column row on phone! */
+  .level-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .lvl-tab {
+    padding: 9px 4px;
+    border-radius: 11px;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+  .lvl-tab-top { flex-direction: column; gap: 3px; }
+  .lvl-code { font-size: 0.88rem; }
+  .lvl-pill { font-size: 0.66rem; padding: 1px 6px; }
+  .lvl-meta-small { display: none; }
+
+  /* Past vs Preset source bar */
+  .exam-source-bar { gap: 8px; margin-bottom: 12px; }
+  .source-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .source-pill {
+    padding: 8px 8px;
+    font-size: 0.76rem;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .year-filter-select { width: 100%; padding: 9px 12px; }
+
+  /* Level Banner */
+  .level-banner { padding: 13px; gap: 10px; margin-bottom: 14px; }
+  .level-banner h2 { font-size: 0.96rem; flex-wrap: wrap; }
+  .level-banner p { font-size: 0.82rem; }
+  .level-banner .btn { width: 100%; padding: 10px 14px; }
+
+  /* Exam cards grid */
+  .exam-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .exam-item { padding: 12px 11px; gap: 7px; border-radius: 12px; }
+  .exam-num { font-size: 0.92rem; }
+  .score-badge { font-size: 0.68rem; padding: 2px 6px; }
+  .exam-item-info { font-size: 0.76rem; gap: 4px 8px; }
+  .exam-item-cta { font-size: 0.78rem; }
+
+  /* Random generator */
+  .choice-chip { padding: 9px 12px; font-size: 0.83rem; }
+  .gen-footer .btn-lg { width: 100%; }
+
+  /* Study / Tài liệu tab */
+  .study-subtabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .study-subtab {
+    flex-direction: column;
+    padding: 8px 4px;
+    font-size: 0.78rem;
+    gap: 3px;
+    justify-content: center;
+    text-align: center;
+  }
+  .study-subtab .sub-cnt { font-size: 0.68rem; padding: 1px 6px; }
+  .study-toolbar { padding: 12px; gap: 10px; }
+  .study-lvl-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .study-lvl-pills::-webkit-scrollbar { display: none; }
+  .study-lvl-btn { flex: 0 0 auto; padding: 6px 11px; font-size: 0.79rem; }
+  .search-wrap { min-width: 0; width: 100%; }
+  .study-meta-bar { font-size: 0.78rem; }
+  .vocab-card, .grammar-card { padding: 13px; }
+  .vocab-kanji { font-size: 1.15rem; }
+  .kanji-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kanji-tile { padding: 8px 6px 10px; border-radius: 12px; }
+  .kanji-glyph-box { width: 56px; height: 56px; }
+  .kanji-glyph { font-size: 2rem; }
+  .kanji-hv { font-size: 0.74rem; }
+  .pager { justify-content: center; }
+  .pager-btns { justify-content: center; }
+
+  /* Exam View: single-row horizontal section tabs + touch targets */
+  .sec-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+  .sec-tabs::-webkit-scrollbar { display: none; }
+  .sec-tab { flex: 0 0 auto; font-size: 0.8rem; padding: 7px 12px; }
+  .mondai-header { padding: 12px 13px; margin: 14px 0 10px; }
+  .passage-box { padding: 14px; line-height: 1.8; }
+  .q-card { padding: 14px 13px; margin-bottom: 12px; }
+  .q-head { gap: 8px; }
+  .opt-btn { min-height: 46px; padding: 11px 12px; }
+  .icon-btn { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+  .audio-box { padding: 10px 11px; }
+  .nav-grid { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .nav-btn { min-height: 36px; font-size: 0.78rem; }
+
+  /* Result Banner */
+  .result-banner { padding: 16px; }
+  .score-big { font-size: 1.5rem; }
+  .sec-scores { grid-template-columns: 1fr; }
+
+  /* Modals & Kanji bottom sheet */
+  .overlay { padding: 12px; align-items: flex-end; }
+  .modal-card { padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 18px; }
+  .kanji-modal-card {
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: 88vh;
+    border-radius: 18px 18px 0 0;
+  }
+  .kanji-detail-head { gap: 12px; padding-bottom: 12px; }
+  .kanji-detail-box { width: 70px; height: 70px; }
+  .kanji-detail-glyph { font-size: 2.6rem; }
+
+  /* PWA Install Banner */
+  .pwa-banner {
+    left: 10px;
+    right: 10px;
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .pwa-banner img { width: 38px; height: 38px; }
+  .pwa-banner-text strong { font-size: 0.85rem; }
+  .pwa-banner-text span { font-size: 0.74rem; }
+}
+
+@media (max-width: 370px) {
+  .exam-cards-grid { grid-template-columns: 1fr; }
+  .kanji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-grid { grid-template-columns: repeat(6, 1fr); }
 }
 </style>
 <script>
@@ -3025,8 +3243,10 @@ function loadExam(exam) {
     }
   }
 
+  document.body.classList.add('in-exam');
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('pwaBanner').classList.add('hidden');
+  document.getElementById('installAppBtn').classList.add('hidden');
   document.getElementById('examView').classList.remove('hidden');
   document.getElementById('resultBanner').classList.add('hidden');
   document.getElementById('reviewFilters').classList.add('hidden');
@@ -3074,9 +3294,11 @@ function goHome() {
   closeNavDrawer();
   currentExam = null;
   paused = false;
+  document.body.classList.remove('in-exam');
   document.getElementById('examView').classList.add('hidden');
   document.getElementById('pauseOverlay').classList.add('hidden');
   document.getElementById('homeView').classList.remove('hidden');
+  if (!isStandalonePwa()) document.getElementById('installAppBtn').classList.remove('hidden');
   document.getElementById('timerPill').classList.add('hidden');
   document.getElementById('pauseBtn').classList.add('hidden');
   document.getElementById('submitTopBtn').classList.add('hidden');
