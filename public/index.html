@@ -389,7 +389,7 @@ button, select, input { font-family: inherit; }
   <section id="homeView">
     <div class="hero">
       <h1>Phòng Thi Thử JLPT (N5 → N1)</h1>
-      <p>Hệ thống thi thử chuẩn JLPT với đáp án &amp; kho dữ liệu bảo vệ hoàn toàn trên server — chấm điểm tức thì, giải thích chi tiết tiếng Việt và bộ sinh đề ngẫu nhiên không giới hạn.</p>
+      <p>Hệ thống thi thử chuẩn JLPT với đáp án chuẩn, chấm điểm tức thì, giải thích chi tiết tiếng Việt và bộ sinh đề ngẫu nhiên không giới hạn.</p>
       <div class="stats-strip" id="bankStats">
         <span class="stat-chip">Đang tải thông tin kho đề...</span>
       </div>
@@ -577,8 +577,7 @@ async function initHome() {
     document.getElementById('bankStats').innerHTML = [
       `<span class="stat-chip">📝 ${st.n5_exams || 0} Đề chuẩn N5 + ${st.n4_exams || 0} Đề chuẩn N4</span>`,
       `<span class="stat-chip">📚 Từ vựng: ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ (N5–N1)</span>`,
-      `<span class="stat-chip">📘 Ngữ pháp: ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu (N5–N1)</span>`,
-      `<span class="stat-chip">🔒 Chấm điểm &amp; bảo vệ dữ liệu trên Server</span>`,
+      `<span class="stat-chip">📘 Ngữ pháp: ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu (N5–N1)</span>`
     ].join('');
     renderPresetPickers();
   } catch (e) {
