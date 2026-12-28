@@ -138,6 +138,20 @@ function loadStore() {
     normalizeText(`${g[1] || ''} ${g[2] || ''} ${g[3] || ''} ${g[4] || ''} ${g[5] || ''}`)
   );
 
+  // Build pure-Kanji compound (len 2..6) -> Hiragana lookup for preset exams without inline ruby
+  const compoundFuriMap = new Map();
+  const pureKanjiRe = /^[\u4e00-\u9faf々]{2,6}$/;
+  const pureHiraRe = /^[\u3041-\u3096ー]+$/;
+  for (const w of vocabBank) {
+    const kana = (w[1] || '').trim();
+    const kanji = (w[2] || '').trim();
+    if (!kana || !kanji || !pureHiraRe.test(kana)) continue;
+    const primaryK = kanji.split(/[,\/、・()（）]/)[0].trim();
+    if (pureKanjiRe.test(primaryK) && !compoundFuriMap.has(primaryK)) {
+      compoundFuriMap.set(primaryK, kana);
+    }
+  }
+
   cache = {
     exams: {
       N5: loadJson('exams_n5.json'),
@@ -152,8 +166,49 @@ function loadStore() {
     grammarSearch,
     kanjiBank,
     kanjiMap,
+    compoundFuriMap,
   };
   return cache;
+}
+
+// Annotate plain Japanese text (without existing {K|f} markers) using safe 2..6-char Kanji compounds, never touching <u>...</u>
+function annotatePlainWithRuby(text) {
+  if (!text || typeof text !== 'string') return text;
+  if (/\{[^|{}]+\|[^|{}]+\}/.test(text)) return text; // already has context ruby
+  const { compoundFuriMap } = loadStore();
+  if (!compoundFuriMap || !compoundFuriMap.size) return text;
+
+  // Split by <u>...</u> so underlined target words are NEVER annotated
+  const parts = text.split(/(<u>[\s\S]*?<\/u>)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('<u>')) return part;
+      // Replace pure-Kanji runs using greedy longest-match from compoundFuriMap
+      return part.replace(/[\u4e00-\u9faf々]{2,}/g, (run) => {
+        let out = '';
+        let i = 0;
+        while (i < run.length) {
+          let matched = false;
+          const maxLen = Math.min(6, run.length - i);
+          for (let len = maxLen; len >= 2; len--) {
+            const sub = run.slice(i, i + len);
+            const reading = compoundFuriMap.get(sub);
+            if (reading) {
+              out += `{${sub}|${reading}}`;
+              i += len;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            out += run[i];
+            i++;
+          }
+        }
+        return out;
+      });
+    })
+    .join('');
 }
 
 // Strip all sensitive answer keys & explanations before sending exam to client
@@ -168,22 +223,26 @@ function stripExamForClient(exam) {
       id: sec.id,
       name: sec.name,
       time_minutes: sec.time_minutes,
-      mondai: sec.mondai.map((m) => ({
-        id: m.id,
-        title: m.title,
-        instruction_vi: m.instruction_vi || '',
-        passage: m.passage || undefined,
-        // NOTE: passage_vi intentionally omitted until graded!
-        questions: m.questions.map((q) => ({
-          number: q.number,
-          prompt: q.prompt,
-          passage: q.passage || undefined,
-          audio: q.audio || undefined,
-          images: q.images || undefined,
-          options: q.options,
-          // NOTE: answer_index, explanation_vi, passage_vi & script_ja intentionally omitted!
-        })),
-      })),
+      mondai: sec.mondai.map((m) => {
+        const mTitle = m.title || '';
+        const isKanjiTest = /Đọc Kanji|Chọn Kanji|Viết Kanji|読み方|漢字|どう かきますか|ひらがなで/.test(mTitle);
+        return {
+          id: m.id,
+          title: m.title,
+          instruction_vi: m.instruction_vi || '',
+          passage: m.passage ? annotatePlainWithRuby(m.passage) : undefined,
+          // NOTE: passage_vi intentionally omitted until graded!
+          questions: m.questions.map((q) => ({
+            number: q.number,
+            prompt: annotatePlainWithRuby(q.prompt),
+            passage: q.passage ? annotatePlainWithRuby(q.passage) : undefined,
+            audio: q.audio || undefined,
+            images: q.images || undefined,
+            options: isKanjiTest ? q.options : q.options.map((o) => annotatePlainWithRuby(o)),
+            // NOTE: answer_index, explanation_vi, passage_vi & script_ja intentionally omitted!
+          })),
+        };
+      }),
     })),
   };
 }

@@ -11,6 +11,7 @@ const routes = {
   '/api/random': require('./api/random'),
   '/api/submit': require('./api/submit'),
   '/api/study': require('./api/study'),
+  '/api/check': require('./api/check'),
 };
 
 const MIME = {

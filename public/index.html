@@ -112,6 +112,18 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* Furigana (Ruby) styling + instant CSS toggle */
+ruby { ruby-position: over; }
+ruby rt {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 0.56em;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.1;
+  user-select: none;
+}
+body.hide-furi ruby rt { display: none; }
 button, select, input { font-family: inherit; }
 button:focus-visible, select:focus-visible, input:focus-visible {
   outline: 2px solid var(--primary);
@@ -128,6 +140,13 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@media (max-width: 768px) {
+  .topbar-wrap.topbar-hidden {
+    transform: translateY(-105%);
+  }
 }
 .topbar {
   max-width: 1260px;
@@ -1924,6 +1943,122 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   font-weight: 800;
 }
 
+/* ===== SETTINGS MODAL & QUICK EXAM SWITCHES ===== */
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 470px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.settings-head h3 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+.setting-list { display: flex; flex-direction: column; gap: 12px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.setting-info strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+.setting-info span {
+  display: block;
+  font-size: 0.79rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 27px;
+  flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: var(--border-strong);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease;
+}
+.switch input:checked + .switch-slider { background: var(--primary); }
+.switch input:checked + .switch-slider::before { transform: translateX(21px); }
+
+.setting-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.exam-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.quick-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quick-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+}
+.quick-toggle:hover { border-color: var(--primary); }
+.quick-toggle.on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+[data-theme="dark"] .quick-toggle.on { color: var(--primary); }
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
@@ -2145,7 +2280,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 </head>
 <body>
 
-<div class="topbar-wrap">
+<div id="topbarWrap" class="topbar-wrap">
   <header class="topbar">
     <div class="brand" onclick="requestGoHome()" title="Về trang chủ">
       <img src="/logo-192.png" alt="JLPT Logo" class="brand-logo" />
@@ -2166,6 +2301,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <button id="homeBtn" class="btn btn-sm hidden" onclick="requestGoHome()">🏠 Trang chủ</button>
       <span id="offlinePill" class="offline-pill hidden">📡 Ngoại tuyến</span>
       <button id="installAppBtn" class="btn btn-soft btn-sm hidden" onclick="triggerInstallApp()" title="Cài JLPT Exam lên màn hình chính như app điện thoại">📲 Cài App</button>
+      <button id="settingsBtn" class="btn btn-sm" onclick="openSettings()" title="Cài đặt Furigana, chế độ chấm tức thì & hiển thị" aria-label="Cài đặt">⚙ Cài đặt</button>
       <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" aria-label="Đổi giao diện Sáng/Tối">🌙 Tối</button>
     </div>
   </header>
@@ -2309,6 +2445,12 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   <!-- EXAM VIEW -->
   <section id="examView" class="hidden">
     <div id="resultBanner" class="result-banner hidden"></div>
+    <div class="exam-quick-bar">
+      <div class="quick-toggle-group">
+        <button type="button" id="qtFuri" class="quick-toggle" onclick="toggleSetting('showFurigana')">あ Furigana: Tắt</button>
+        <button type="button" id="qtInstant" class="quick-toggle" onclick="toggleSetting('instantFeedback')">⚡ Chấm ngay: Tắt</button>
+      </div>
+    </div>
     <div class="sec-tabs" id="sectionTabs"></div>
 
     <div class="exam-layout">
@@ -2403,6 +2545,62 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   <button type="button" class="btn btn-sm" onclick="dismissPwaBanner()" aria-label="Đóng">✕</button>
 </div>
 
+<!-- Settings Modal -->
+<div id="settingsModal" class="overlay hidden" onclick="if(event.target===this)closeSettings()">
+  <div class="settings-card">
+    <div class="settings-head">
+      <h3>⚙ Cài đặt học &amp; thi</h3>
+      <button type="button" class="btn btn-sm" onclick="closeSettings()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="setting-list">
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Hiện Furigana cho chữ Hán (ふりがな)</strong>
+          <span>Hiển thị cách đọc nhỏ phía trên chữ Hán. Luôn tự ẩn ở chữ gạch chân trong câu hỏi Đọc Kanji để không lộ đáp án.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setShowFuri" onchange="setSetting('showFurigana', this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Chấm đúng/sai ngay khi chọn đáp án</strong>
+          <span>Bật: bấm chọn là hiện ngay đáp án đúng/sai &amp; giải thích (chế độ luyện tập). Tắt: thi thật, nộp bài mới chấm.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setInstantFeedback" onchange="setSetting('instantFeedback', this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div class="setting-info">
+          <strong>Cỡ chữ trong phòng thi</strong>
+          <span>Tùy chỉnh kích thước Kanji &amp; đoạn văn đọc hiểu.</span>
+        </div>
+        <div class="setting-chips" id="setFontChips">
+          <button type="button" class="choice-chip" data-idx="0" onclick="setFontScaleIdx(0)">Nhỏ</button>
+          <button type="button" class="choice-chip" data-idx="1" onclick="setFontScaleIdx(1)">Vừa</button>
+          <button type="button" class="choice-chip" data-idx="2" onclick="setFontScaleIdx(2)">Lớn</button>
+          <button type="button" class="choice-chip" data-idx="3" onclick="setFontScaleIdx(3)">Rất lớn</button>
+        </div>
+      </div>
+
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div class="setting-info">
+          <strong>Giao diện hiển thị</strong>
+        </div>
+        <div class="setting-chips" id="setThemeChips">
+          <button type="button" class="choice-chip" data-theme-val="light" onclick="setTheme('light')">☀ Chế độ Sáng</button>
+          <button type="button" class="choice-chip" data-theme-val="dark" onclick="setTheme('dark')">🌙 Chế độ Tối</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- PWA Install Guide Modal (iOS Safari / Manual) -->
 <div id="pwaGuideModal" class="overlay hidden" onclick="if(event.target===this)closePwaGuide()">
   <div class="modal-card">
@@ -2479,6 +2677,8 @@ let randomSessionToken = null;
 let flatQuestions = [];
 let answers = {};
 let flags = {};
+let checkedDetails = {}; // qNum -> instant /api/check result
+let checkingNums = new Set();
 let gradeResult = null;
 let submitted = false;
 let activeSection = 'ALL';
@@ -2498,8 +2698,20 @@ document.documentElement.style.setProperty('--q-scale', FONT_SCALES[fontScaleIdx
 function adjustFont(delta) {
   if (delta === 0) fontScaleIdx = 1;
   else fontScaleIdx = Math.min(FONT_SCALES.length - 1, Math.max(0, fontScaleIdx + delta));
+  setFontScaleIdx(fontScaleIdx);
+}
+function setFontScaleIdx(idx) {
+  fontScaleIdx = Math.min(FONT_SCALES.length - 1, Math.max(0, idx));
   localStorage.setItem('jlpt_font_scale_idx', String(fontScaleIdx));
   document.documentElement.style.setProperty('--q-scale', FONT_SCALES[fontScaleIdx]);
+  syncSettingsUI();
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('jlpt_theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀ Sáng' : '🌙 Tối';
+  syncSettingsUI();
 }
 
 (function initTheme() {
@@ -2510,15 +2722,122 @@ function adjustFont(delta) {
 
 function toggleTheme() {
   const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', cur);
-  localStorage.setItem('jlpt_theme', cur);
-  document.getElementById('themeBtn').textContent = cur === 'dark' ? '☀ Sáng' : '🌙 Tối';
+  setTheme(cur);
 }
 
-// ===== SCROLL TOP & KEYBOARD =====
+// ===== USER SETTINGS (FURIGANA & INSTANT FEEDBACK) =====
+let userSettings = { showFurigana: true, instantFeedback: false };
+try {
+  const raw = JSON.parse(localStorage.getItem('jlpt_settings') || '{}');
+  if (typeof raw.showFurigana === 'boolean') userSettings.showFurigana = raw.showFurigana;
+  if (typeof raw.instantFeedback === 'boolean') userSettings.instantFeedback = raw.instantFeedback;
+} catch {}
+
+function saveUserSettings() {
+  localStorage.setItem('jlpt_settings', JSON.stringify(userSettings));
+}
+
+function applySettings() {
+  document.body.classList.toggle('hide-furi', !userSettings.showFurigana);
+  syncSettingsUI();
+}
+
+function syncSettingsUI() {
+  const furiChk = document.getElementById('setShowFuri');
+  if (furiChk) furiChk.checked = !!userSettings.showFurigana;
+  const instChk = document.getElementById('setInstantFeedback');
+  if (instChk) instChk.checked = !!userSettings.instantFeedback;
+
+  const qtFuri = document.getElementById('qtFuri');
+  if (qtFuri) {
+    qtFuri.classList.toggle('on', !!userSettings.showFurigana);
+    qtFuri.textContent = userSettings.showFurigana ? 'あ Furigana: Bật' : 'あ Furigana: Ẩn';
+  }
+  const qtInstant = document.getElementById('qtInstant');
+  if (qtInstant) {
+    qtInstant.classList.toggle('on', !!userSettings.instantFeedback);
+    qtInstant.textContent = userSettings.instantFeedback ? '⚡ Chấm ngay: Bật' : '⚡ Chấm ngay: Tắt';
+  }
+
+  const fChips = document.getElementById('setFontChips');
+  if (fChips) {
+    for (const b of fChips.querySelectorAll('.choice-chip')) {
+      b.classList.toggle('active', Number(b.dataset.idx) === fontScaleIdx);
+    }
+  }
+  const tChips = document.getElementById('setThemeChips');
+  const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  if (tChips) {
+    for (const b of tChips.querySelectorAll('.choice-chip')) {
+      b.classList.toggle('active', b.dataset.themeVal === curTheme);
+    }
+  }
+}
+
+function setSetting(key, val) {
+  userSettings[key] = !!val;
+  saveUserSettings();
+  applySettings();
+}
+
+function toggleSetting(key) {
+  setSetting(key, !userSettings[key]);
+}
+
+function openSettings() {
+  syncSettingsUI();
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+
+applySettings();
+
+// ===== SCROLL TOP, AUTO-HIDE MOBILE HEADER & KEYBOARD =====
+let lastScrollY = window.scrollY || 0;
+let scrollTicking = false;
+
+function showMobileHeader() {
+  const wrap = document.getElementById('topbarWrap');
+  if (wrap) wrap.classList.remove('topbar-hidden');
+}
+
 window.addEventListener('scroll', () => {
-  const btn = document.getElementById('scrollTopBtn');
-  if (btn) btn.classList.toggle('show', window.scrollY > 360);
+  if (scrollTicking) return;
+  scrollTicking = true;
+  window.requestAnimationFrame(() => {
+    scrollTicking = false;
+    const y = Math.max(0, window.scrollY || 0);
+    const btn = document.getElementById('scrollTopBtn');
+    if (btn) btn.classList.toggle('show', y > 360);
+
+    const wrap = document.getElementById('topbarWrap');
+    if (!wrap) { lastScrollY = y; return; }
+    if (window.innerWidth > 768) {
+      wrap.classList.remove('topbar-hidden');
+      lastScrollY = y;
+      return;
+    }
+
+    const delta = y - lastScrollY;
+    const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 12;
+    if (y <= 60) {
+      wrap.classList.remove('topbar-hidden');
+      lastScrollY = y;
+    } else if (!atBottom && delta > 12 && y > 90) {
+      wrap.classList.add('topbar-hidden');
+      lastScrollY = y;
+    } else if (delta < -10) {
+      wrap.classList.remove('topbar-hidden');
+      lastScrollY = y;
+    }
+  });
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) showMobileHeader();
 }, { passive: true });
 
 window.addEventListener('keydown', (e) => {
@@ -2528,6 +2847,7 @@ window.addEventListener('keydown', (e) => {
     closeKanjiModal();
     closeImgZoom();
     closePwaGuide();
+    closeSettings();
   }
 });
 
@@ -2562,13 +2882,22 @@ async function apiFetch(url, options = {}) {
 function escHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function stripRuby(s) {
+  return String(s || '').replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1');
+}
+function renderRuby(s, allowU = false) {
+  let raw = String(s || '');
+  if (allowU) raw = raw.replace(/<u>/g, '__U1__').replace(/<\/u>/g, '__U2__');
+  let out = escHtml(raw).replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+  if (allowU) out = out.replace(/__U1__/g, '<u>').replace(/__U2__/g, '</u>');
+  return out;
+}
 function safeKeepU(s) {
-  return escHtml(String(s || '').replace(/<u>/g,'__U1__').replace(/<\/u>/g,'__U2__'))
-    .replace(/__U1__/g,'<u>').replace(/__U2__/g,'</u>');
+  return renderRuby(s, true);
 }
 function speakJa(text) {
   if (!('speechSynthesis' in window)) return;
-  const clean = String(text || '').replace(/<\/?u>/g, '').replace(/[（(][^）)]*[）)]/g, '').replace(/[★＿\[\]]/g, '');
+  const clean = stripRuby(text).replace(/<\/?u>/g, '').replace(/[（(][^）)]*[）)]/g, '').replace(/[★＿\[\]]/g, '');
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = 'ja-JP';
@@ -3228,6 +3557,8 @@ function loadExam(exam) {
   currentExam = exam;
   answers = {};
   flags = {};
+  checkedDetails = {};
+  checkingNums = new Set();
   gradeResult = null;
   submitted = false;
   paused = false;
@@ -3244,6 +3575,7 @@ function loadExam(exam) {
   }
 
   document.body.classList.add('in-exam');
+  showMobileHeader();
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('pwaBanner').classList.add('hidden');
   document.getElementById('installAppBtn').classList.add('hidden');
@@ -3295,6 +3627,7 @@ function goHome() {
   currentExam = null;
   paused = false;
   document.body.classList.remove('in-exam');
+  showMobileHeader();
   document.getElementById('examView').classList.add('hidden');
   document.getElementById('pauseOverlay').classList.add('hidden');
   document.getElementById('homeView').classList.remove('hidden');
@@ -3448,7 +3781,7 @@ function renderQuestions() {
             <div class="passage-head">
               <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">📄 ĐOẠN VĂN</strong>
               <button class="icon-btn" onclick="speakJa(${JSON.stringify(m.passage).replace(/"/g, '&quot;')})">🔊 Nghe đoạn</button>
-            </div>${escHtml(m.passage)}
+            </div>${renderRuby(m.passage, false)}
             ${submitted && pVi ? `<div class="passage-vi-box"><strong>Dịch tiếng Việt:</strong>\n${escHtml(pVi)}</div>` : ''}
           </div>
         `);
@@ -3456,38 +3789,39 @@ function renderQuestions() {
 
       for (const q of visibleQs) {
         const chosen = answers[q.number];
-        const d = details[String(q.number)];
-        const isCorrect = submitted && d && d.is_correct;
-        const isWrong = submitted && !(d && d.is_correct);
+        const d = (submitted && details[String(q.number)]) || checkedDetails[q.number] || null;
+        const isRevealed = submitted || !!checkedDetails[q.number];
+        const isCorrect = isRevealed && d && d.is_correct;
+        const isWrong = isRevealed && d && !d.is_correct;
         let cardCls = '';
         if (isCorrect) cardCls = 'is-correct';
         else if (isWrong) cardCls = 'is-wrong';
         else if (chosen !== undefined) cardCls = 'is-answered';
 
-        const singleCol = Math.max(...q.options.map(o => o.length)) > 26;
+        const singleCol = Math.max(...q.options.map(o => stripRuby(o).length)) > 26;
 
         if (q.passage) {
           const qpVi = d && d.passage_vi;
           html.push(`
-            <div class="passage-box">
+            <div class="passage-box" id="pbox-${q.number}">
               <div class="passage-head">
                 <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">📄 ĐOẠN VĂN CÂU ${q.number}</strong>
                 <button class="icon-btn" onclick="speakJa(${JSON.stringify(q.passage).replace(/"/g, '&quot;')})">🔊 Nghe</button>
-              </div>${escHtml(q.passage)}
-              ${submitted && qpVi ? `<div class="passage-vi-box"><strong>Dịch tiếng Việt:</strong>\n${escHtml(qpVi)}</div>` : ''}
+              </div>${renderRuby(q.passage, false)}
+              ${isRevealed && qpVi ? `<div class="passage-vi-box"><strong>Dịch tiếng Việt:</strong>\n${escHtml(qpVi)}</div>` : ''}
             </div>
           `);
         }
 
         const optsHtml = q.options.map((opt, idx) => {
           let cls = 'opt-btn';
-          if (!submitted && chosen === idx) cls += ' selected';
-          if (submitted && d) {
+          if (!isRevealed && chosen === idx) cls += ' selected';
+          if (isRevealed && d) {
             if (idx === d.correct_index) cls += ' opt-correct';
             else if (chosen === idx) cls += ' opt-wrong';
           }
           return `
-            <button type="button" class="${cls}" data-opt="${idx}" ${submitted ? 'disabled' : ''} onclick="selectOption(${q.number}, ${idx})">
+            <button type="button" class="${cls}" data-opt="${idx}" ${isRevealed ? 'disabled' : ''} onclick="selectOption(${q.number}, ${idx})">
               <span class="opt-idx">${idx + 1}</span>
               <span>${safeKeepU(opt)}</span>
             </button>
@@ -3514,6 +3848,8 @@ function renderQuestions() {
           </div>
         ` : '';
 
+        const feedbackHtml = isRevealed && d ? buildQuestionFeedbackHtml(q, d) : '';
+
         html.push(`
           <div class="q-card ${cardCls}" id="q-${q.number}">
             <div class="q-head">
@@ -3526,19 +3862,7 @@ function renderQuestions() {
             ${audioHtml}
             ${imgsHtml}
             <div class="opts-grid ${singleCol ? 'single-col' : ''}">${optsHtml}</div>
-            ${submitted && d && d.script_ja ? `
-              <div class="script-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:'Plus Jakarta Sans',sans-serif;">
-                  <strong style="font-size:0.82rem;color:var(--primary-hover);">📜 SCRIPT HỘI THOẠI (聴解スクリプト)</strong>
-                  <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(d.script_ja).replace(/"/g, '&quot;')})">🔊 Đọc script</button>
-                </div>${escHtml(d.script_ja)}
-              </div>
-            ` : ''}
-            ${submitted && d ? `
-              <div class="exp-box ${isCorrect ? 'ok' : 'wrong'}">
-                <strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(q.options[d.correct_index])})</strong>${d.explanation_vi ? '<br/>' + escHtml(d.explanation_vi) : ''}
-              </div>
-            ` : ''}
+            <div id="fb-${q.number}">${feedbackHtml}</div>
           </div>
         `);
       }
@@ -3547,9 +3871,28 @@ function renderQuestions() {
   container.innerHTML = html.join('') || '<div class="panel" style="text-align:center;color:var(--muted);">Không có câu hỏi nào khớp bộ lọc đang chọn.</div>';
 }
 
-// Surgical DOM updates (no full rebuild -> zero flicker & preserves scroll position)
-function selectOption(qNum, optIdx) {
-  if (submitted) return;
+function buildQuestionFeedbackHtml(q, d) {
+  const isCorrect = !!d.is_correct;
+  const correctOpt = q.options && q.options[d.correct_index] ? stripRuby(q.options[d.correct_index]) : '';
+  const scriptHtml = d.script_ja ? `
+    <div class="script-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:'Plus Jakarta Sans',sans-serif;">
+        <strong style="font-size:0.82rem;color:var(--primary-hover);">📜 SCRIPT HỘI THOẠI (聴解スクリプト)</strong>
+        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(d.script_ja).replace(/"/g, '&quot;')})">🔊 Đọc script</button>
+      </div>${renderRuby(d.script_ja, false)}
+    </div>
+  ` : '';
+  const expHtml = `
+    <div class="exp-box ${isCorrect ? 'ok' : 'wrong'}">
+      <strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(correctOpt)})</strong>${d.explanation_vi ? '<br/>' + escHtml(d.explanation_vi) : ''}
+    </div>
+  `;
+  return scriptHtml + expHtml;
+}
+
+// Surgical DOM updates (supports both standard exam mode and instant-feedback practice mode)
+async function selectOption(qNum, optIdx) {
+  if (submitted || checkedDetails[qNum] || checkingNums.has(qNum)) return;
   answers[qNum] = optIdx;
   const card = document.getElementById('q-' + qNum);
   if (card) {
@@ -3560,6 +3903,53 @@ function selectOption(qNum, optIdx) {
   }
   renderSectionTabs();
   renderNavigator();
+
+  if (!userSettings.instantFeedback) return;
+
+  checkingNums.add(qNum);
+  try {
+    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past')
+      ? { type: currentModeInfo.type, level: currentModeInfo.level, index: currentModeInfo.index, number: qNum, choice: optIdx }
+      : { type: 'random', sessionToken: randomSessionToken, number: qNum, choice: optIdx };
+
+    const d = await apiFetch('/api/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (submitted) return;
+    checkedDetails[qNum] = d;
+
+    const qObj = flatQuestions.find(x => x.number === qNum);
+    const curCard = document.getElementById('q-' + qNum);
+    if (curCard && qObj) {
+      curCard.classList.remove('is-answered');
+      curCard.classList.add(d.is_correct ? 'is-correct' : 'is-wrong');
+      for (const btn of curCard.querySelectorAll('.opt-btn')) {
+        const idx = Number(btn.dataset.opt);
+        btn.classList.remove('selected');
+        btn.disabled = true;
+        if (idx === d.correct_index) btn.classList.add('opt-correct');
+        else if (idx === optIdx) btn.classList.add('opt-wrong');
+      }
+      const fbEl = document.getElementById('fb-' + qNum);
+      if (fbEl) fbEl.innerHTML = buildQuestionFeedbackHtml(qObj, d);
+    }
+    if (d.passage_vi) {
+      const pbox = document.getElementById('pbox-' + qNum);
+      if (pbox && !pbox.querySelector('.passage-vi-box')) {
+        const div = document.createElement('div');
+        div.className = 'passage-vi-box';
+        div.innerHTML = `<strong>Dịch tiếng Việt:</strong>\n${escHtml(d.passage_vi)}`;
+        pbox.appendChild(div);
+      }
+    }
+    renderNavigator();
+  } catch (e) {
+    showError('Không thể kiểm tra câu ' + qNum + ': ' + e.message);
+  } finally {
+    checkingNums.delete(qNum);
+  }
 }
 
 function toggleFlag(qNum) {
@@ -3594,6 +3984,8 @@ function renderNavigator() {
     if (submitted) {
       const d = details[String(q.number)];
       cls += (d && d.is_correct) ? ' correct' : ' wrong';
+    } else if (checkedDetails[q.number]) {
+      cls += checkedDetails[q.number].is_correct ? ' correct' : ' wrong';
     } else if (answers[q.number] !== undefined) {
       cls += ' answered';
     }
