@@ -673,6 +673,44 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   border-top: 1px solid var(--border);
   margin-top: 8px;
 }
+.range-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.range-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.range-select {
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  min-width: 132px;
+  cursor: pointer;
+}
+.range-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+.range-info {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.range-info strong { color: var(--primary-hover); }
+[data-theme="dark"] .range-info strong { color: var(--primary); }
 
 /* ===== EXAM VIEW ===== */
 .sec-tabs {
@@ -2369,6 +2407,22 @@ button:focus-visible, select:focus-visible, input:focus-visible {
         </div>
       </div>
 
+      <div id="genRangeSection" class="gen-section">
+        <span class="gen-label" id="genRangeLabel">Phạm vi bài học <span style="font-weight:600;text-transform:none;color:var(--muted);">(tùy chọn — bỏ trống nếu lấy toàn bộ)</span></span>
+        <div class="range-box">
+          <div class="range-controls">
+            <label style="font-size:0.84rem;font-weight:700;color:var(--text-2);" for="genLessonFrom">Từ</label>
+            <select id="genLessonFrom" class="range-select" onchange="onLessonSelectChange()"></select>
+            <span style="color:var(--muted);font-weight:800;">→</span>
+            <label style="font-size:0.84rem;font-weight:700;color:var(--text-2);" for="genLessonTo">Đến</label>
+            <select id="genLessonTo" class="range-select" onchange="onLessonSelectChange()"></select>
+            <button type="button" id="genRangeClearBtn" class="btn btn-sm hidden" onclick="clearGenRange()">✕ Bỏ chọn</button>
+            <span id="genRangeInfo" class="range-info"></span>
+          </div>
+          <div class="chip-group" id="genRangePresets"></div>
+        </div>
+      </div>
+
       <div class="gen-section">
         <span class="gen-label">2. Dạng câu hỏi</span>
         <div class="chip-group" id="genModeChips">
@@ -2669,7 +2723,7 @@ let activeExamSource = localStorage.getItem('jlpt_exam_source') || 'past'; // 'p
 if (!['past', 'preset'].includes(activeExamSource)) activeExamSource = 'past';
 let pastYearFilter = 'ALL';
 
-let genState = { level: 'N4', mode: 'mixed', count: 20 };
+let genState = { level: 'N4', mode: 'mixed', count: 20, lessonFrom: '', lessonTo: '' };
 
 let currentExam = null;
 let currentModeInfo = null;
@@ -3103,6 +3157,108 @@ function renderHomeExams() {
 }
 
 // ===== RANDOM GENERATOR UI =====
+const DEFAULT_LESSON_RANGES = {
+  N5: { label: 'Bài', min: 1, max: 25 },
+  N4: { label: 'Bài', min: 26, max: 50 },
+  N3: { label: 'Phần', min: 1, max: 20 },
+  N2: { label: 'Phần', min: 1, max: 20 },
+  N1: { label: 'Chương', min: 1, max: 22 },
+};
+
+function getRangeCfg(lvl) {
+  return (metaData.lessonRanges && metaData.lessonRanges[lvl]) || DEFAULT_LESSON_RANGES[lvl] || null;
+}
+
+function renderGenRangeUI() {
+  const sec = document.getElementById('genRangeSection');
+  if (!sec) return;
+  const cfg = getRangeCfg(genState.level);
+  if (!cfg) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+
+  const fromSel = document.getElementById('genLessonFrom');
+  const toSel = document.getElementById('genLessonTo');
+  let opts = `<option value="">Tất cả (${cfg.label} ${cfg.min}–${cfg.max})</option>`;
+  for (let i = cfg.min; i <= cfg.max; i++) {
+    opts += `<option value="${i}">${cfg.label} ${i}</option>`;
+  }
+  fromSel.innerHTML = opts;
+  toSel.innerHTML = opts;
+  fromSel.value = genState.lessonFrom !== '' ? String(genState.lessonFrom) : '';
+  toSel.value = genState.lessonTo !== '' ? String(genState.lessonTo) : '';
+
+  // Build quick 5-lesson preset pills
+  const presets = [{ label: 'Tất cả', from: '', to: '' }];
+  for (let s = cfg.min; s <= cfg.max; s += 5) {
+    const e = Math.min(cfg.max, s + 4);
+    presets.push({ label: `${cfg.label} ${s}–${e}`, from: String(s), to: String(e) });
+  }
+  const curF = String(genState.lessonFrom);
+  const curT = String(genState.lessonTo);
+  document.getElementById('genRangePresets').innerHTML = presets.map(p => {
+    const active = curF === p.from && curT === p.to ? 'active' : '';
+    return `<button type="button" class="choice-chip ${active}" style="padding:5px 11px;font-size:0.8rem;" onclick="pickGenRange('${p.from}','${p.to}')">${p.label}</button>`;
+  }).join('');
+
+  updateGenRangeInfo();
+}
+
+function updateGenRangeInfo() {
+  const cfg = getRangeCfg(genState.level);
+  const infoEl = document.getElementById('genRangeInfo');
+  const clrBtn = document.getElementById('genRangeClearBtn');
+  if (!cfg || !infoEl) return;
+
+  const hasRange = genState.lessonFrom !== '' || genState.lessonTo !== '';
+  if (clrBtn) clrBtn.classList.toggle('hidden', !hasRange);
+
+  let f = genState.lessonFrom !== '' ? parseInt(genState.lessonFrom, 10) : cfg.min;
+  let t = genState.lessonTo !== '' ? parseInt(genState.lessonTo, 10) : cfg.max;
+  if (genState.lessonFrom !== '' && genState.lessonTo === '') t = f;
+  if (genState.lessonTo !== '' && genState.lessonFrom === '') f = t;
+  if (f > t) [f, t] = [t, f];
+
+  if (cfg.vocabCounts && cfg.grammarCounts) {
+    let vSum = 0, gSum = 0;
+    for (let i = f; i <= t; i++) {
+      vSum += cfg.vocabCounts[i] || 0;
+      gSum += cfg.grammarCounts[i] || 0;
+    }
+    const rangeTag = hasRange ? `${cfg.label} ${f === t ? f : `${f}→${t}`}` : `Toàn bộ ${genState.level}`;
+    infoEl.innerHTML = `${rangeTag}: <strong>${vSum.toLocaleString('vi-VN')}</strong> từ · <strong>${gSum.toLocaleString('vi-VN')}</strong> ngữ pháp`;
+  } else {
+    infoEl.textContent = '';
+  }
+}
+
+function pickGenRange(fromVal, toVal) {
+  genState.lessonFrom = fromVal;
+  genState.lessonTo = toVal;
+  renderGenRangeUI();
+  updateGenSummary();
+}
+
+function clearGenRange() {
+  pickGenRange('', '');
+}
+
+function onLessonSelectChange() {
+  let f = document.getElementById('genLessonFrom').value;
+  let t = document.getElementById('genLessonTo').value;
+  if (f !== '' && t !== '' && parseInt(f, 10) > parseInt(t, 10)) {
+    // Auto-keep logical range if user picks From > To
+    t = f;
+    document.getElementById('genLessonTo').value = t;
+  }
+  genState.lessonFrom = f;
+  genState.lessonTo = t;
+  renderGenRangeUI();
+  updateGenSummary();
+}
+
 function pickGen(field, val) {
   genState[field] = val;
   const mapId = { level: 'genLevelChips', mode: 'genModeChips', count: 'genCountChips' };
@@ -3111,6 +3267,11 @@ function pickGen(field, val) {
     for (const btn of container.querySelectorAll('.choice-chip')) {
       btn.classList.toggle('active', String(btn.dataset.val) === String(val));
     }
+  }
+  if (field === 'level') {
+    genState.lessonFrom = '';
+    genState.lessonTo = '';
+    renderGenRangeUI();
   }
   if (field === 'count') {
     const suggested = { 10: 8, 20: 15, 30: 25, 50: 40 }[val] || 15;
@@ -3121,10 +3282,18 @@ function pickGen(field, val) {
 function updateGenSummary() {
   const mins = Math.max(3, parseInt(document.getElementById('genMinutes').value, 10) || 15);
   const lvlText = genState.level === 'ALL' ? 'Hỗn hợp N5–N1' : `JLPT ${genState.level}`;
+  let rangeStr = '';
+  const cfg = getRangeCfg(genState.level);
+  if (cfg && (genState.lessonFrom !== '' || genState.lessonTo !== '')) {
+    const f = genState.lessonFrom !== '' ? genState.lessonFrom : genState.lessonTo;
+    const t = genState.lessonTo !== '' ? genState.lessonTo : genState.lessonFrom;
+    rangeStr = ` (${cfg.label} ${f === t ? f : `${f}→${t}`})`;
+  }
   document.getElementById('genSummaryText').textContent =
-    `Cấu hình: ${lvlText} · ${MODE_LABELS[genState.mode]} · ${genState.count} câu · ${mins} phút`;
+    `Cấu hình: ${lvlText}${rangeStr} · ${MODE_LABELS[genState.mode]} · ${genState.count} câu · ${mins} phút`;
 }
 document.getElementById('genMinutes').addEventListener('input', updateGenSummary);
+renderGenRangeUI();
 updateGenSummary();
 
 async function initHome() {
@@ -3142,6 +3311,7 @@ async function initHome() {
     document.getElementById('cnt-kanji').textContent = (st.kanji_total || 0).toLocaleString('vi-VN');
     renderHomeExams();
     renderStudyLevelPills();
+    renderGenRangeUI();
   } catch (e) {
     showError('Không thể kết nối API: ' + e.message);
   }
@@ -3526,6 +3696,10 @@ async function startRandomExam() {
       count: genState.count,
       minutes: Math.max(3, parseInt(document.getElementById('genMinutes').value, 10) || 15),
     };
+    if (genState.level !== 'ALL' && (genState.lessonFrom !== '' || genState.lessonTo !== '')) {
+      payload.lessonFrom = genState.lessonFrom !== '' ? parseInt(genState.lessonFrom, 10) : parseInt(genState.lessonTo, 10);
+      payload.lessonTo = genState.lessonTo !== '' ? parseInt(genState.lessonTo, 10) : parseInt(genState.lessonFrom, 10);
+    }
     const data = await apiFetch('/api/random', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

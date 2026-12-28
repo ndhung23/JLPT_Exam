@@ -26,48 +26,50 @@ function pickDistractors(pool, correctVal, getter, count) {
   return res;
 }
 
-function buildQuestion(num, mode, vPool, gPool, usedKeys) {
+function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, lessonLabel) {
   const modes =
     mode === 'mixed'
       ? ['kanji_read', 'kanji_pick', 'meaning_jp_vi', 'meaning_vi_jp', 'context_fill', 'grammar']
       : [mode];
 
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 80; attempt++) {
     const chosen = modes[Math.floor(Math.random() * modes.length)];
-    if (chosen === 'grammar' && gPool.length >= 4) {
+    if (chosen === 'grammar' && gPool.length >= 1 && gDistPool.length >= 4) {
       const g = gPool[Math.floor(Math.random() * gPool.length)];
       const key = 'g:' + g[1];
       if (usedKeys.has(key) || !g[1] || !g[2]) continue;
-      const dist = pickDistractors(gPool, g[2], (x) => x[2], 3);
+      const dist = pickDistractors(gDistPool, g[2], (x) => x[2], 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([g[2], ...dist]);
+      const tag = g[6] && lessonLabel ? `${g[0]} · ${lessonLabel} ${g[6]}` : g[0];
       return {
         sectionId: 'grammar',
         number: num,
-        prompt: `[${g[0]}] Mẫu ngữ pháp <u>${g[1]}</u> có nghĩa nào đúng nhất?${g[3] ? ' (' + g[3] + ')' : ''}`,
+        prompt: `[${tag}] Mẫu ngữ pháp <u>${g[1]}</u> có nghĩa nào đúng nhất?${g[3] ? ' (' + g[3] + ')' : ''}`,
         options: opts,
         answer_index: opts.indexOf(g[2]),
-        explanation_vi: `${g[1]} (${g[0]}): ${g[2]}.${g[4] ? ' Ví dụ: ' + g[4] + (g[5] ? ' — ' + g[5] : '') : ''}`,
+        explanation_vi: `${g[1]} (${tag}): ${g[2]}.${g[4] ? ' Ví dụ: ' + g[4] + (g[5] ? ' — ' + g[5] : '') : ''}`,
       };
     }
 
-    if (vPool.length < 4) continue;
+    if (vPool.length < 1 || vDistPool.length < 4) continue;
     const w = vPool[Math.floor(Math.random() * vPool.length)];
-    const [lvl, kana, kanji, hv, meaning, exJa, exVi] = w;
+    const [lvl, kana, kanji, hv, meaning, exJa, exVi, les] = w;
     const key = 'v:' + chosen + ':' + (kanji || kana);
     if (usedKeys.has(key)) continue;
+    const tag = les && lessonLabel ? `${lvl} · ${lessonLabel} ${les}` : lvl;
 
     if (chosen === 'kanji_read') {
       if (!kanji || !kana || kanji === kana) continue;
-      const dist = pickDistractors(vPool, kana, (x) => x[1], 3);
+      const dist = pickDistractors(vDistPool, kana, (x) => x[1], 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([kana, ...dist]);
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${lvl}] Cách đọc Hiragana đúng của <u>${kanji}</u> là gì?`,
+        prompt: `[${tag}] Cách đọc Hiragana đúng của <u>${kanji}</u> là gì?`,
         options: opts,
         answer_index: opts.indexOf(kana),
         explanation_vi: `${kanji}（${kana}${hv ? ' - ' + hv : ''}）: ${meaning}.${exJa ? ' Ví dụ: ' + exJa + (exVi ? ' — ' + exVi : '') : ''}`,
@@ -75,14 +77,14 @@ function buildQuestion(num, mode, vPool, gPool, usedKeys) {
     }
     if (chosen === 'kanji_pick') {
       if (!kanji || !kana || kanji === kana) continue;
-      const dist = pickDistractors(vPool, kanji, (x) => x[2], 3);
+      const dist = pickDistractors(vDistPool, kanji, (x) => x[2], 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([kanji, ...dist]);
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${lvl}] Chữ Hán đúng cho <u>${kana}</u> (${meaning}) là gì?`,
+        prompt: `[${tag}] Chữ Hán đúng cho <u>${kana}</u> (${meaning}) là gì?`,
         options: opts,
         answer_index: opts.indexOf(kanji),
         explanation_vi: `${kanji}（${kana}${hv ? ' - ' + hv : ''}）: ${meaning}.`,
@@ -90,14 +92,14 @@ function buildQuestion(num, mode, vPool, gPool, usedKeys) {
     }
     if (chosen === 'meaning_jp_vi') {
       const disp = kanji ? `${kanji}（${kana}）` : kana;
-      const dist = pickDistractors(vPool, meaning, (x) => x[4], 3);
+      const dist = pickDistractors(vDistPool, meaning, (x) => x[4], 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([meaning, ...dist]);
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${lvl}] Nghĩa đúng của từ <u>${disp}</u> là gì?`,
+        prompt: `[${tag}] Nghĩa đúng của từ <u>${disp}</u> là gì?`,
         options: opts,
         answer_index: opts.indexOf(meaning),
         explanation_vi: `${disp}${hv ? ' [' + hv + ']' : ''}: ${meaning}.${exJa ? ' Ví dụ: ' + exJa + (exVi ? ' — ' + exVi : '') : ''}`,
@@ -105,14 +107,14 @@ function buildQuestion(num, mode, vPool, gPool, usedKeys) {
     }
     if (chosen === 'meaning_vi_jp') {
       const disp = kanji ? `${kanji}（${kana}）` : kana;
-      const dist = pickDistractors(vPool, disp, (x) => (x[2] ? `${x[2]}（${x[1]}）` : x[1]), 3);
+      const dist = pickDistractors(vDistPool, disp, (x) => (x[2] ? `${x[2]}（${x[1]}）` : x[1]), 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([disp, ...dist]);
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${lvl}] Từ tiếng Nhật nào có nghĩa là: “<u>${meaning}</u>”?`,
+        prompt: `[${tag}] Từ tiếng Nhật nào có nghĩa là: “<u>${meaning}</u>”?`,
         options: opts,
         answer_index: opts.indexOf(disp),
         explanation_vi: `${disp}${hv ? ' [' + hv + ']' : ''} = ${meaning}.${exJa ? ' Ví dụ: ' + exJa : ''}`,
@@ -122,14 +124,14 @@ function buildQuestion(num, mode, vPool, gPool, usedKeys) {
       const target = kanji || kana;
       if (!exJa || !target || target.length < 2 || !exJa.includes(target)) continue;
       const masked = exJa.replace(target, '（　　　）');
-      const dist = pickDistractors(vPool, target, (x) => x[2] || x[1], 3);
+      const dist = pickDistractors(vDistPool, target, (x) => x[2] || x[1], 3);
       if (dist.length < 3) continue;
       usedKeys.add(key);
       const opts = shuffle([target, ...dist]);
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${lvl}] Điền từ thích hợp: ${masked}`,
+        prompt: `[${tag}] Điền từ thích hợp: ${masked}`,
         options: opts,
         answer_index: opts.indexOf(target),
         explanation_vi: `Đáp án: ${target}（${kana}${hv ? ' - ' + hv : ''} = ${meaning}）. Câu đầy đủ: ${exJa}${exVi ? ' — ' + exVi : ''}`,
@@ -163,14 +165,36 @@ module.exports = async (req, res) => {
   const minutes = Math.min(180, Math.max(3, parseInt(body.minutes, 10) || 15));
 
   const { vocabBank, grammarBank } = loadStore();
-  const vPool = level === 'ALL' ? vocabBank : vocabBank.filter((x) => x[0] === level);
-  const gPool = level === 'ALL' ? grammarBank : grammarBank.filter((x) => x[0] === level);
+  const baseVPool = level === 'ALL' ? vocabBank : vocabBank.filter((x) => x[0] === level);
+  const baseGPool = level === 'ALL' ? grammarBank : grammarBank.filter((x) => x[0] === level);
+
+  const labelMap = { N5: 'Bài', N4: 'Bài', N3: 'Phần', N2: 'Phần', N1: 'Chương' };
+  const lessonLabel = labelMap[level] || '';
+
+  // Optional lesson/chapter range filter (if neither is provided, use full level pool!)
+  const rawFrom = body.lessonFrom !== undefined && body.lessonFrom !== null && body.lessonFrom !== '' ? parseInt(body.lessonFrom, 10) : NaN;
+  const rawTo = body.lessonTo !== undefined && body.lessonTo !== null && body.lessonTo !== '' ? parseInt(body.lessonTo, 10) : NaN;
+  const hasRange = level !== 'ALL' && (!isNaN(rawFrom) || !isNaN(rawTo));
+
+  let fromL = rawFrom;
+  let toL = rawTo;
+  if (hasRange) {
+    if (isNaN(fromL)) fromL = toL;
+    if (isNaN(toL)) toL = fromL;
+    if (fromL > toL) [fromL, toL] = [toL, fromL];
+  }
+
+  const vPool = hasRange ? baseVPool.filter((w) => typeof w[7] === 'number' && w[7] >= fromL && w[7] <= toL) : baseVPool;
+  const gPool = hasRange ? baseGPool.filter((g) => typeof g[6] === 'number' && g[6] >= fromL && g[6] <= toL) : baseGPool;
+  // Use filtered pool for distractors when large enough, otherwise fall back to full level pool so 1-lesson ranges never fail
+  const vDistPool = vPool.length >= 12 ? vPool : baseVPool;
+  const gDistPool = gPool.length >= 10 ? gPool : baseGPool;
 
   const usedKeys = new Set();
   const vocabQs = [];
   const gramQs = [];
   for (let i = 0; i < count; i++) {
-    const q = buildQuestion(i + 1, mode, vPool, gPool, usedKeys);
+    const q = buildQuestion(i + 1, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, lessonLabel);
     if (q) {
       if (q.sectionId === 'grammar') gramQs.push(q);
       else vocabQs.push(q);
@@ -224,11 +248,15 @@ module.exports = async (req, res) => {
     items: secretKey,
   });
 
+  const rangeTitle = hasRange
+    ? ` · ${lessonLabel} ${fromL === toL ? fromL : `${fromL}→${toL}`}`
+    : '';
+
   return sendJson(res, 200, {
     sessionToken,
     exam: {
       exam_id: `RAND_${level}_${Date.now()}`,
-      title: `Đề luyện tập ngẫu nhiên JLPT ${level} (${n - 1} câu)`,
+      title: `Đề luyện tập ngẫu nhiên JLPT ${level}${rangeTitle} (${n - 1} câu)`,
       level,
       time_limit_minutes: minutes,
       pass_score_percent: 60,

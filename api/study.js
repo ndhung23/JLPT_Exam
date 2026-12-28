@@ -77,6 +77,7 @@ module.exports = (req, res) => {
       meaning: w[4] || '',
       exJa: w[5] || '',
       exVi: w[6] || '',
+      lesson: typeof w[7] === 'number' ? w[7] : null,
     }));
     return sendJson(res, 200, { type: 'vocab', level, q: rawQ, page: safePage, limit, total, totalPages, items });
   }
@@ -101,6 +102,7 @@ module.exports = (req, res) => {
       formation: g[3] || '',
       exJa: g[4] || '',
       exVi: g[5] || '',
+      lesson: typeof g[6] === 'number' ? g[6] : null,
     }));
     return sendJson(res, 200, { type: 'grammar', level, q: rawQ, page: safePage, limit, total, totalPages, items });
   }

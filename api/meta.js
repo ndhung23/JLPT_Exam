@@ -22,6 +22,29 @@ module.exports = (req, res) => {
     }
     return out;
   };
+  const lessonMetaCfg = {
+    N5: { label: 'Bài', min: 1, max: 25 },
+    N4: { label: 'Bài', min: 26, max: 50 },
+    N3: { label: 'Phần', min: 1, max: 20 },
+    N2: { label: 'Phần', min: 1, max: 20 },
+    N1: { label: 'Chương', min: 1, max: 22 },
+  };
+  const lessonRanges = {};
+  for (const [lvl, cfg] of Object.entries(lessonMetaCfg)) {
+    const vocabCounts = {};
+    const grammarCounts = {};
+    for (const w of vocabBank) {
+      if (w[0] === lvl && typeof w[7] === 'number') {
+        vocabCounts[w[7]] = (vocabCounts[w[7]] || 0) + 1;
+      }
+    }
+    for (const g of grammarBank) {
+      if (g[0] === lvl && typeof g[6] === 'number') {
+        grammarCounts[g[6]] = (grammarCounts[g[6]] || 0) + 1;
+      }
+    }
+    lessonRanges[lvl] = { ...cfg, vocabCounts, grammarCounts };
+  }
   const summarize = (list) =>
     list.map((ex, index) => ({
       index,
@@ -44,6 +67,7 @@ module.exports = (req, res) => {
       N1: summarize(exams.N1),
     },
     pastExams: pastIndex,
+    lessonRanges,
     stats: {
       vocab_total: vocabBank.length,
       grammar_total: grammarBank.length,
