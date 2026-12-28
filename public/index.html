@@ -1678,6 +1678,145 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   text-align: center;
 }
 
+/* ===== PAST EXAMS BAR, AUDIO PLAYER & EXAM IMAGES ===== */
+.exam-source-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.source-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.source-pill {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  padding: 8px 14px;
+  border-radius: 11px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+.source-pill:hover { border-color: var(--primary); color: var(--text); }
+.source-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+}
+.year-filter-select {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.listen-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+[data-theme="dark"] .listen-tag { color: var(--primary); }
+
+.audio-box {
+  background: var(--surface-2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.audio-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.audio-box-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-hover);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-theme="dark"] .audio-box-label { color: var(--primary); }
+.speed-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+.speed-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.speed-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.audio-el {
+  width: 100%;
+  height: 38px;
+  border-radius: 8px;
+}
+
+.q-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.q-img {
+  max-width: 100%;
+  max-height: 340px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 4px;
+  cursor: zoom-in;
+  object-fit: contain;
+}
+
+.script-box {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
@@ -1759,9 +1898,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <div id="overallProgressBadge" style="font-size:0.86rem;color:var(--muted);font-weight:600;"></div>
     </div>
 
-    <!-- TAB 1: PRESET EXAMS -->
+    <!-- TAB 1: PRESET & PAST EXAMS -->
     <div id="presetPanel" class="panel">
       <div class="level-tabs" id="levelTabs"></div>
+      <div class="exam-source-bar" id="examSourceBar"></div>
       <div class="level-banner" id="levelBanner"></div>
       <div class="exam-cards-grid" id="examCardsGrid">
         <div style="color:var(--muted);padding:12px;">Đang tải danh sách đề thi...</div>
@@ -1938,6 +2078,14 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   </div>
 </div>
 
+<!-- Image Lightbox -->
+<div id="imgZoomModal" class="overlay hidden" onclick="closeImgZoom()">
+  <div style="max-width:94vw;max-height:90vh;position:relative;" onclick="event.stopPropagation()">
+    <img id="imgZoomTarget" src="" alt="Hình minh họa đề thi" style="max-width:92vw;max-height:86vh;border-radius:12px;background:#fff;padding:6px;box-shadow:var(--shadow-lg);" />
+    <button type="button" class="btn btn-sm" onclick="closeImgZoom()" style="position:absolute;top:10px;right:10px;">✕ Đóng</button>
+  </div>
+</div>
+
 <!-- Kanji Detail Modal -->
 <div id="kanjiModal" class="overlay hidden" onclick="if(event.target===this)closeKanjiModal()">
   <div class="kanji-modal-card">
@@ -1981,10 +2129,17 @@ const MODE_LABELS = {
   grammar: 'Ngữ pháp',
 };
 
-let metaData = { exams: { N5: [], N4: [], N3: [], N2: [], N1: [] }, stats: {} };
+let metaData = {
+  exams: { N5: [], N4: [], N3: [], N2: [], N1: [] },
+  pastExams: { N5: [], N4: [], N3: [], N2: [], N1: [] },
+  stats: {},
+};
 let activeHomeTab = 'preset';
 let activeLevel = localStorage.getItem('jlpt_active_level') || 'N5';
 if (!['N5', 'N4', 'N3', 'N2', 'N1'].includes(activeLevel)) activeLevel = 'N5';
+let activeExamSource = localStorage.getItem('jlpt_exam_source') || 'past'; // 'past' | 'preset'
+if (!['past', 'preset'].includes(activeExamSource)) activeExamSource = 'past';
+let pastYearFilter = 'ALL';
 
 let genState = { level: 'N4', mode: 'mixed', count: 20 };
 
@@ -2041,6 +2196,7 @@ window.addEventListener('keydown', (e) => {
     closeNavDrawer();
     closeModal();
     closeKanjiModal();
+    closeImgZoom();
   }
 });
 
@@ -2133,20 +2289,34 @@ function switchHomeTab(tab) {
 
 function selectLevel(lvl) {
   activeLevel = lvl;
+  pastYearFilter = 'ALL';
   localStorage.setItem('jlpt_active_level', lvl);
+  renderHomeExams();
+}
+
+function selectExamSource(src) {
+  activeExamSource = src;
+  pastYearFilter = 'ALL';
+  localStorage.setItem('jlpt_exam_source', src);
+  renderHomeExams();
+}
+
+function setPastYearFilter(yr) {
+  pastYearFilter = yr;
   renderHomeExams();
 }
 
 function renderHomeExams() {
   const scores = getSavedScores();
 
-  // Compute overall completed
+  // Compute overall completed across BOTH past exams & preset exams
   let totalAll = 0;
   let doneAll = 0;
   for (const cfg of LEVEL_META) {
-    const list = (metaData.exams && metaData.exams[cfg.lvl]) || [];
-    totalAll += list.length;
-    doneAll += list.filter(ex => !!scores[ex.exam_id]).length;
+    const pList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+    const sList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
+    totalAll += pList.length + sList.length;
+    doneAll += pList.filter(ex => !!scores[ex.exam_id]).length + sList.filter(ex => !!scores[ex.exam_id]).length;
   }
   const overallEl = document.getElementById('overallProgressBadge');
   if (overallEl) {
@@ -2156,46 +2326,96 @@ function renderHomeExams() {
   // Render 5 level tabs
   const tabsEl = document.getElementById('levelTabs');
   tabsEl.innerHTML = LEVEL_META.map(cfg => {
-    const list = (metaData.exams && metaData.exams[cfg.lvl]) || [];
-    const done = list.filter(ex => !!scores[ex.exam_id]).length;
+    const pList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+    const sList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
+    const totalLvl = pList.length + sList.length;
+    const doneLvl = pList.filter(ex => !!scores[ex.exam_id]).length + sList.filter(ex => !!scores[ex.exam_id]).length;
     const active = activeLevel === cfg.lvl ? 'active' : '';
     return `
       <button type="button" class="lvl-tab ${active}" onclick="selectLevel('${cfg.lvl}')">
         <div class="lvl-tab-top">
           <span class="lvl-code">JLPT ${cfg.lvl}</span>
-          <span class="lvl-pill lvl-${cfg.lvl}">${list.length} đề</span>
+          <span class="lvl-pill lvl-${cfg.lvl}">${totalLvl} đề</span>
         </div>
-        <span class="lvl-meta-small">${cfg.name} · ${done}/${list.length} xong</span>
+        <span class="lvl-meta-small">${cfg.name} · ${doneLvl}/${totalLvl} xong</span>
       </button>
     `;
   }).join('');
 
-  // Render selected level banner & cards
+  // Render source switcher (Official 2010-2026 Past Exams with Audio vs Curated Practice Sets)
   const cfg = LEVEL_META.find(x => x.lvl === activeLevel) || LEVEL_META[0];
-  const list = (metaData.exams && metaData.exams[cfg.lvl]) || [];
-  const nextIdx = list.findIndex(ex => !scores[ex.exam_id]);
-  const quickIdx = nextIdx >= 0 ? nextIdx : 0;
-  const quickNum = String(quickIdx + 1).padStart(2, '0');
+  const pastList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+  const presetList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
 
-  document.getElementById('levelBanner').innerHTML = `
-    <div>
-      <h2>
-        <span class="lvl-pill lvl-${cfg.lvl}">${cfg.lvl}</span>
-        Bộ ${list.length} đề thi chuẩn JLPT ${cfg.lvl}
-      </h2>
-      <p>${cfg.desc} Thời gian: <strong>${cfg.time} phút</strong>.</p>
+  const years = [...new Set(pastList.map(ex => ex.year).filter(Boolean))].sort((a, b) => b - a);
+  const hasTextbook = pastList.some(ex => !ex.year);
+  const yearSelectHtml = activeExamSource === 'past' && (years.length > 0 || hasTextbook) ? `
+    <select class="year-filter-select" onchange="setPastYearFilter(this.value)" aria-label="Lọc theo năm thi">
+      <option value="ALL" ${pastYearFilter === 'ALL' ? 'selected' : ''}>Tất cả các năm (${pastList.length} đề)</option>
+      ${years.map(y => `<option value="${y}" ${String(pastYearFilter) === String(y) ? 'selected' : ''}>Năm ${y}</option>`).join('')}
+      ${hasTextbook ? `<option value="TEXTBOOK" ${pastYearFilter === 'TEXTBOOK' ? 'selected' : ''}>Đề sách luyện (Shin / Zettai)</option>` : ''}
+    </select>
+  ` : '';
+
+  document.getElementById('examSourceBar').innerHTML = `
+    <div class="source-pills">
+      <button type="button" class="source-pill ${activeExamSource === 'past' ? 'active' : ''}" onclick="selectExamSource('past')">
+        🏛 Đề thi thật 2010–2026 · Có Nghe 🎧 (${pastList.length})
+      </button>
+      <button type="button" class="source-pill ${activeExamSource === 'preset' ? 'active' : ''}" onclick="selectExamSource('preset')">
+        📘 Bộ đề luyện tập giải thích Việt (${presetList.length})
+      </button>
     </div>
-    ${list.length ? `<button class="btn btn-primary" onclick="startPresetExam('${cfg.lvl}', ${quickIdx})">▶ ${nextIdx >= 0 ? `Làm tiếp Đề ${quickNum}` : `Làm lại Đề 01`}</button>` : ''}
+    ${yearSelectHtml}
   `;
 
+  let displayList = activeExamSource === 'past' ? pastList : presetList;
+  if (activeExamSource === 'past' && pastYearFilter !== 'ALL') {
+    displayList = pastYearFilter === 'TEXTBOOK'
+      ? pastList.filter(ex => !ex.year)
+      : pastList.filter(ex => String(ex.year) === String(pastYearFilter));
+  }
+
+  const nextItem = displayList.find(ex => !scores[ex.exam_id]) || displayList[0];
+
+  if (activeExamSource === 'past') {
+    const yearRange = years.length ? `${years[years.length - 1]} → ${years[0]}` : '2010–2026';
+    document.getElementById('levelBanner').innerHTML = `
+      <div>
+        <h2>
+          <span class="lvl-pill lvl-${cfg.lvl}">${cfg.lvl}</span>
+          Đề thi thật JLPT ${cfg.lvl} (${yearRange}) — Full Từ vựng, Ngữ pháp, Đọc hiểu &amp; Nghe hiểu 🎧
+        </h2>
+        <p>Đề thi chính thức các kỳ tháng 07 &amp; tháng 12 kèm <strong>file nghe audio bản chuẩn</strong>, hình minh họa và <strong>Script hội thoại</strong> mở tự động sau khi nộp bài.</p>
+      </div>
+      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('past', '${cfg.lvl}', ${nextItem.index})">▶ Làm ngay ${escHtml(nextItem.short_label)}</button>` : ''}
+    `;
+  } else {
+    const quickNum = nextItem ? String(nextItem.index + 1).padStart(2, '0') : '01';
+    document.getElementById('levelBanner').innerHTML = `
+      <div>
+        <h2>
+          <span class="lvl-pill lvl-${cfg.lvl}">${cfg.lvl}</span>
+          Bộ ${presetList.length} đề luyện tập JLPT ${cfg.lvl} (Có dịch &amp; giải thích chi tiết tiếng Việt)
+        </h2>
+        <p>${cfg.desc} Thời gian: <strong>${cfg.time} phút</strong>.</p>
+      </div>
+      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('preset', '${cfg.lvl}', ${nextItem.index})">▶ Làm tiếp Đề ${quickNum}</button>` : ''}
+    `;
+  }
+
   const gridEl = document.getElementById('examCardsGrid');
-  if (!list.length) {
-    gridEl.innerHTML = '<div style="color:var(--muted);padding:12px;">Chưa có đề thi cho cấp độ này.</div>';
+  if (!displayList.length) {
+    gridEl.innerHTML = '<div style="color:var(--muted);padding:12px;">Không có đề thi nào khớp bộ lọc.</div>';
     return;
   }
 
-  gridEl.innerHTML = list.map((ex, i) => {
-    const num = String(i + 1).padStart(2, '0');
+  gridEl.innerHTML = displayList.map((ex) => {
+    const idx = ex.index;
+    const isPast = activeExamSource === 'past';
+    const label = isPast
+      ? (ex.year ? `Kỳ ${String(ex.month).padStart(2, '0')}/${ex.year}` : ex.short_label)
+      : `Đề số ${String(idx + 1).padStart(2, '0')}`;
     const sc = scores[ex.exam_id];
     let badgeHtml = '<span class="score-badge none">Chưa làm</span>';
     let passCls = '';
@@ -2206,14 +2426,15 @@ function renderHomeExams() {
       if (sc.passed) passCls = 'is-passed';
     }
     return `
-      <button type="button" id="examCard-${cfg.lvl}-${i}" class="exam-item ${passCls}" onclick="startPresetExam('${cfg.lvl}', ${i})">
+      <button type="button" id="examCard-${activeExamSource}-${cfg.lvl}-${idx}" class="exam-item ${passCls}" onclick="startExam('${activeExamSource}', '${cfg.lvl}', ${idx})">
         <div class="exam-item-head">
-          <span class="exam-num">Đề số ${num}</span>
+          <span class="exam-num">${escHtml(label)}</span>
           ${badgeHtml}
         </div>
-        <div class="exam-item-info">
+        <div class="exam-item-info" style="flex-wrap:wrap;gap:6px 10px;">
           <span>📝 ${ex.question_count} câu</span>
           <span>⏱ ${ex.time_limit_minutes} phút</span>
+          ${ex.has_listening ? `<span class="listen-tag">🎧 ${ex.listening_count} nghe</span>` : ''}
         </div>
         <span class="exam-item-cta">${sc ? 'Làm lại đề này →' : 'Bắt đầu thi →'}</span>
       </button>
@@ -2251,7 +2472,7 @@ async function initHome() {
     metaData = await apiFetch('/api/meta');
     const st = metaData.stats || {};
     document.getElementById('bankStats').innerHTML = [
-      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề chuẩn (N5 → N1)</span>`,
+      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề (gồm ${st.past_exams_total || 0} đề thi thật có Nghe 🎧)</span>`,
       `<span class="stat-chip">📚 ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
       `<span class="stat-chip">📘 ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu ngữ pháp</span>`,
       `<span class="stat-chip">漢 ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
@@ -2593,13 +2814,36 @@ function closeKanjiModal() {
   document.getElementById('kanjiModal').classList.add('hidden');
 }
 
+// ===== AUDIO & IMAGE HELPERS =====
+function pauseOtherAudios(currentAudio) {
+  for (const el of document.querySelectorAll('audio.audio-el')) {
+    if (el !== currentAudio && !el.paused) el.pause();
+  }
+}
+function setAudioSpeed(qNum, rate, btn) {
+  const aud = document.getElementById('audio-' + qNum);
+  if (aud) aud.playbackRate = rate;
+  if (btn && btn.parentElement) {
+    for (const b of btn.parentElement.querySelectorAll('.speed-btn')) {
+      b.classList.toggle('active', b === btn);
+    }
+  }
+}
+function openImgZoom(url) {
+  document.getElementById('imgZoomTarget').src = url;
+  document.getElementById('imgZoomModal').classList.remove('hidden');
+}
+function closeImgZoom() {
+  document.getElementById('imgZoomModal').classList.add('hidden');
+}
+
 // ===== START EXAMS =====
-async function startPresetExam(level, index) {
-  const card = document.getElementById(`examCard-${level}-${index}`);
+async function startExam(source, level, index) {
+  const card = document.getElementById(`examCard-${source}-${level}-${index}`);
   if (card) card.disabled = true;
   try {
-    const data = await apiFetch(`/api/exam?level=${encodeURIComponent(level)}&index=${index}`);
-    currentModeInfo = { type: 'preset', level, index };
+    const data = await apiFetch(`/api/exam?source=${encodeURIComponent(source)}&level=${encodeURIComponent(level)}&index=${index}`);
+    currentModeInfo = { type: source, level, index };
     randomSessionToken = null;
     loadExam(data.exam);
   } catch (e) {
@@ -2607,6 +2851,9 @@ async function startPresetExam(level, index) {
   } finally {
     if (card) card.disabled = false;
   }
+}
+async function startPresetExam(level, index) {
+  return startExam('preset', level, index);
 }
 
 async function startRandomExam() {
@@ -2636,8 +2883,11 @@ async function startRandomExam() {
 
 function retryCurrentExam() {
   if (!currentModeInfo) return goHome();
-  if (currentModeInfo.type === 'preset') startPresetExam(currentModeInfo.level, currentModeInfo.index || 0);
-  else startRandomExam();
+  if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past') {
+    startExam(currentModeInfo.type, currentModeInfo.level, currentModeInfo.index || 0);
+  } else {
+    startRandomExam();
+  }
 }
 
 function loadExam(exam) {
@@ -2908,20 +3158,49 @@ function renderQuestions() {
           `;
         }).join('');
 
+        const audioHtml = q.audio ? `
+          <div class="audio-box">
+            <div class="audio-box-head">
+              <span class="audio-box-label">🎧 Băng nghe câu ${q.number}</span>
+              <div class="speed-pills">
+                <button type="button" class="speed-btn" onclick="setAudioSpeed(${q.number}, 0.85, this)">0.85x</button>
+                <button type="button" class="speed-btn active" onclick="setAudioSpeed(${q.number}, 1, this)">1.0x</button>
+                <button type="button" class="speed-btn" onclick="setAudioSpeed(${q.number}, 1.15, this)">1.15x</button>
+              </div>
+            </div>
+            <audio id="audio-${q.number}" class="audio-el" controls preload="none" src="${escHtml(q.audio)}" onplay="pauseOtherAudios(this)"></audio>
+          </div>
+        ` : '';
+
+        const imgsHtml = (q.images && q.images.length) ? `
+          <div class="q-images">
+            ${q.images.map(u => `<img class="q-img" src="${escHtml(u)}" loading="lazy" alt="Hình minh họa câu ${q.number}" onclick="openImgZoom('${escHtml(u)}')" />`).join('')}
+          </div>
+        ` : '';
+
         html.push(`
           <div class="q-card ${cardCls}" id="q-${q.number}">
             <div class="q-head">
               <div class="q-prompt"><span class="q-num-tag">Câu ${q.number}</span>${safeKeepU(q.prompt)}</div>
               <div class="q-actions">
-                <button type="button" class="icon-btn" title="Nghe phát âm tiếng Nhật" onclick="speakJa(${JSON.stringify(q.prompt).replace(/"/g, '&quot;')})">🔊</button>
+                ${!q.audio ? `<button type="button" class="icon-btn" title="Nghe phát âm tiếng Nhật" onclick="speakJa(${JSON.stringify(q.prompt).replace(/"/g, '&quot;')})">🔊</button>` : ''}
                 <button type="button" id="flag-btn-${q.number}" class="icon-btn ${flags[q.number] ? 'flagged' : ''}" title="Đánh dấu xem lại" onclick="toggleFlag(${q.number})">🚩</button>
               </div>
             </div>
+            ${audioHtml}
+            ${imgsHtml}
             <div class="opts-grid ${singleCol ? 'single-col' : ''}">${optsHtml}</div>
+            ${submitted && d && d.script_ja ? `
+              <div class="script-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:'Plus Jakarta Sans',sans-serif;">
+                  <strong style="font-size:0.82rem;color:var(--primary-hover);">📜 SCRIPT HỘI THOẠI (聴解スクリプト)</strong>
+                  <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(d.script_ja).replace(/"/g, '&quot;')})">🔊 Đọc script</button>
+                </div>${escHtml(d.script_ja)}
+              </div>
+            ` : ''}
             ${submitted && d ? `
               <div class="exp-box ${isCorrect ? 'ok' : 'wrong'}">
-                <strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(q.options[d.correct_index])})</strong><br/>
-                ${escHtml(d.explanation_vi || '')}
+                <strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(q.options[d.correct_index])})</strong>${d.explanation_vi ? '<br/>' + escHtml(d.explanation_vi) : ''}
               </div>
             ` : ''}
           </div>
@@ -3037,8 +3316,8 @@ async function submitExam() {
   if (topBtn) topBtn.disabled = true;
 
   try {
-    const payload = currentModeInfo.type === 'preset'
-      ? { type: 'preset', level: currentModeInfo.level, index: currentModeInfo.index, answers }
+    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past')
+      ? { type: currentModeInfo.type, level: currentModeInfo.level, index: currentModeInfo.index, answers }
       : { type: 'random', sessionToken: randomSessionToken, answers };
 
     gradeResult = await apiFetch('/api/submit', {
@@ -3052,7 +3331,7 @@ async function submitExam() {
     stopTimer();
     document.getElementById('pauseOverlay').classList.add('hidden');
 
-    if (currentModeInfo.type === 'preset') {
+    if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past') {
       saveExamScore(gradeResult.exam_id, gradeResult.percent, gradeResult.passed);
     }
 

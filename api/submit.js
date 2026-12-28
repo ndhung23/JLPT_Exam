@@ -1,4 +1,4 @@
-const { loadStore } = require('./_lib/store');
+const { loadStore, loadPastLevel } = require('./_lib/store');
 const { checkRateLimit, decryptToken, sendJson, readJsonBody } = require('./_lib/security');
 
 module.exports = async (req, res) => {
@@ -18,12 +18,17 @@ module.exports = async (req, res) => {
   const body = await readJsonBody(req);
   const userAnswers = body.answers && typeof body.answers === 'object' ? body.answers : {};
 
-  // Case 1: Preset Exam (N5 / N4)
-  if (body.type === 'preset') {
+  // Case 1: Preset Exam or Past Exam (N5 -> N1)
+  if (body.type === 'preset' || body.type === 'past') {
     const level = String(body.level || '').toUpperCase();
     const index = parseInt(body.index, 10);
-    const { exams } = loadStore();
-    const list = exams[level];
+    let list = null;
+    if (body.type === 'past') {
+      list = loadPastLevel(level);
+    } else {
+      const { exams } = loadStore();
+      list = exams[level];
+    }
     if (!list || isNaN(index) || index < 0 || index >= list.length) {
       return sendJson(res, 404, { error: 'Không tìm thấy đề thi để chấm điểm.' });
     }
@@ -31,7 +36,7 @@ module.exports = async (req, res) => {
     let correctTotal = 0;
     let totalQuestions = 0;
     const sectionScores = [];
-    const details = {};       // number -> { correct_index, is_correct, explanation_vi, passage_vi }
+    const details = {};       // number -> { correct_index, is_correct, explanation_vi, passage_vi, script_ja }
     const mondaiPassagesVi = {}; // mondaiId -> passage_vi
 
     for (const sec of exam.sections) {
@@ -53,6 +58,7 @@ module.exports = async (req, res) => {
             is_correct: ok,
             explanation_vi: q.explanation_vi || '',
             passage_vi: q.passage_vi || '',
+            script_ja: q.script_ja || '',
           };
         }
       }

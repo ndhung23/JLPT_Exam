@@ -4,6 +4,27 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, 'data');
 
 let cache = null;
+let pastIndexCache = null;
+const pastLevelCache = {};
+
+function loadPastIndex() {
+  if (pastIndexCache) return pastIndexCache;
+  const p = path.join(DATA_DIR, 'past_index.json');
+  pastIndexCache = fs.existsSync(p)
+    ? JSON.parse(fs.readFileSync(p, 'utf8'))
+    : { N5: [], N4: [], N3: [], N2: [], N1: [] };
+  return pastIndexCache;
+}
+
+function loadPastLevel(level) {
+  const lvl = String(level || '').toUpperCase();
+  if (!['N5', 'N4', 'N3', 'N2', 'N1'].includes(lvl)) return null;
+  if (pastLevelCache[lvl]) return pastLevelCache[lvl];
+  const p = path.join(DATA_DIR, `past_${lvl.toLowerCase()}.json`);
+  if (!fs.existsSync(p)) return [];
+  pastLevelCache[lvl] = JSON.parse(fs.readFileSync(p, 'utf8'));
+  return pastLevelCache[lvl];
+}
 
 const LEVEL_ORDER = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
 const KANJI_RE = /[\u4e00-\u9faf\u3400-\u4dbf]/g;
@@ -157,12 +178,14 @@ function stripExamForClient(exam) {
           number: q.number,
           prompt: q.prompt,
           passage: q.passage || undefined,
+          audio: q.audio || undefined,
+          images: q.images || undefined,
           options: q.options,
-          // NOTE: answer_index & explanation_vi & passage_vi intentionally omitted!
+          // NOTE: answer_index, explanation_vi, passage_vi & script_ja intentionally omitted!
         })),
       })),
     })),
   };
 }
 
-module.exports = { loadStore, stripExamForClient, normalizeText };
+module.exports = { loadStore, loadPastIndex, loadPastLevel, stripExamForClient, normalizeText };

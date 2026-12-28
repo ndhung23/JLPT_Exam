@@ -1,4 +1,4 @@
-const { loadStore } = require('./_lib/store');
+const { loadStore, loadPastIndex } = require('./_lib/store');
 const { checkRateLimit, sendJson } = require('./_lib/security');
 
 module.exports = (req, res) => {
@@ -11,6 +11,9 @@ module.exports = (req, res) => {
   }
 
   const { exams, vocabBank, grammarBank, kanjiBank } = loadStore();
+  const pastIndex = loadPastIndex();
+  const pastTotal = ['N5', 'N4', 'N3', 'N2', 'N1'].reduce((a, l) => a + (pastIndex[l]?.length || 0), 0);
+  const presetTotal = exams.N5.length + exams.N4.length + exams.N3.length + exams.N2.length + exams.N1.length;
   const countByLvl = (arr, getLvl) => {
     const out = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
     for (const x of arr) {
@@ -40,6 +43,7 @@ module.exports = (req, res) => {
       N2: summarize(exams.N2),
       N1: summarize(exams.N1),
     },
+    pastExams: pastIndex,
     stats: {
       vocab_total: vocabBank.length,
       grammar_total: grammarBank.length,
@@ -52,7 +56,9 @@ module.exports = (req, res) => {
       n3_exams: exams.N3.length,
       n2_exams: exams.N2.length,
       n1_exams: exams.N1.length,
-      total_exams: exams.N5.length + exams.N4.length + exams.N3.length + exams.N2.length + exams.N1.length,
+      preset_exams_total: presetTotal,
+      past_exams_total: pastTotal,
+      total_exams: presetTotal + pastTotal,
     },
   });
 };
