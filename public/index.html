@@ -2,14 +2,19 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0d9488" />
-<meta name="description" content="Phòng thi thử JLPT trực tuyến từ N5 đến N1 với 52 bộ đề chuẩn, giải thích tiếng Việt chi tiết và bộ sinh đề ngẫu nhiên." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="JLPT Exam" />
+<meta name="description" content="Phòng thi thử JLPT trực tuyến từ N5 đến N1 với 178 bộ đề chuẩn (kèm file nghe 聴解), kho từ vựng, ngữ pháp, Hán tự và bộ sinh đề ngẫu nhiên." />
 <meta property="og:title" content="JLPT Simulator — Phòng Thi Thử Trực Tuyến (N5 – N1)" />
-<meta property="og:description" content="52 bộ đề chuẩn JLPT N5–N1, chấm điểm tức thì, giải thích tiếng Việt chi tiết và luyện đề ngẫu nhiên không giới hạn." />
+<meta property="og:description" content="178 bộ đề JLPT N5–N1 (126 đề thi thật có Nghe hiểu), 13.268 từ vựng, 887 ngữ pháp và 2.091 chữ Hán." />
 <meta property="og:image" content="/logo-512.png" />
 <title>JLPT Simulator — Phòng Thi Thử Trực Tuyến (N5 – N1)</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="/logo-192.png" />
 <link rel="apple-touch-icon" sizes="512x512" href="/logo-512.png" />
 <link rel="manifest" href="/manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -113,6 +118,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   position: sticky;
   top: 0;
   z-index: 50;
+  padding-top: env(safe-area-inset-top, 0px);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1818,6 +1824,85 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   white-space: pre-wrap;
 }
 
+/* ===== PWA INSTALL BANNER & GUIDE ===== */
+.pwa-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 52;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pwa-banner img {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+}
+.pwa-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+.pwa-banner-text strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+.pwa-banner-text span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.pwa-steps {
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.89rem;
+}
+.pwa-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pwa-step-num {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.offline-pill {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
@@ -1861,6 +1946,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <button id="pauseBtn" class="btn btn-sm hidden" onclick="togglePause()">⏸ Tạm dừng</button>
       <button id="submitTopBtn" class="btn btn-primary btn-sm hidden" onclick="requestSubmitExam()">✔ Nộp bài</button>
       <button id="homeBtn" class="btn btn-sm hidden" onclick="requestGoHome()">🏠 Trang chủ</button>
+      <span id="offlinePill" class="offline-pill hidden">📡 Ngoại tuyến</span>
+      <button id="installAppBtn" class="btn btn-soft btn-sm hidden" onclick="triggerInstallApp()" title="Cài JLPT Exam lên màn hình chính như app điện thoại">📲 Cài App</button>
       <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" aria-label="Đổi giao diện Sáng/Tối">🌙 Tối</button>
     </div>
   </header>
@@ -2087,6 +2174,30 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   </div>
 </div>
 
+<!-- PWA Install Floating Banner -->
+<div id="pwaBanner" class="pwa-banner hidden">
+  <img src="/logo-192.png" alt="JLPT Exam" />
+  <div class="pwa-banner-text">
+    <strong>Cài JLPT Exam lên điện thoại</strong>
+    <span>Mở toàn màn hình, vào thi nhanh chỉ 1 chạm</span>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" onclick="triggerInstallApp()">Cài ngay</button>
+  <button type="button" class="btn btn-sm" onclick="dismissPwaBanner()" aria-label="Đóng">✕</button>
+</div>
+
+<!-- PWA Install Guide Modal (iOS Safari / Manual) -->
+<div id="pwaGuideModal" class="overlay hidden" onclick="if(event.target===this)closePwaGuide()">
+  <div class="modal-card">
+    <img src="/logo-192.png" alt="JLPT Exam" style="width:56px;height:56px;border-radius:14px;margin-bottom:8px;box-shadow:0 4px 14px rgba(13,148,136,0.28);" />
+    <h3 id="pwaGuideTitle">Cài JLPT Exam lên màn hình chính</h3>
+    <p id="pwaGuideSub">Cài xong bạn có thể mở trực tiếp như ứng dụng điện thoại mà không cần qua App Store hay CH Play.</p>
+    <div id="pwaGuideSteps" class="pwa-steps"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="closePwaGuide()">Đã hiểu</button>
+    </div>
+  </div>
+</div>
+
 <!-- Kanji Detail Modal -->
 <div id="kanjiModal" class="overlay hidden" onclick="if(event.target===this)closeKanjiModal()">
   <div class="kanji-modal-card">
@@ -2198,6 +2309,7 @@ window.addEventListener('keydown', (e) => {
     closeModal();
     closeKanjiModal();
     closeImgZoom();
+    closePwaGuide();
   }
 });
 
@@ -2914,6 +3026,7 @@ function loadExam(exam) {
   }
 
   document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('pwaBanner').classList.add('hidden');
   document.getElementById('examView').classList.remove('hidden');
   document.getElementById('resultBanner').classList.add('hidden');
   document.getElementById('reviewFilters').classList.add('hidden');
@@ -3381,6 +3494,118 @@ async function submitExam() {
     if (topBtn) topBtn.disabled = false;
   }
 }
+
+// ===== PWA (INSTALLABLE APP FOR ANDROID & iOS) =====
+let deferredInstallPrompt = null;
+
+function isStandalonePwa() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isPwaBannerDismissed() {
+  const ts = parseInt(localStorage.getItem('jlpt_pwa_dismissed') || '0', 10);
+  return ts && (Date.now() - ts < 7 * 24 * 60 * 60 * 1000);
+}
+
+function dismissPwaBanner() {
+  localStorage.setItem('jlpt_pwa_dismissed', String(Date.now()));
+  document.getElementById('pwaBanner').classList.add('hidden');
+}
+
+function openPwaGuide() {
+  const ios = isIosDevice();
+  document.getElementById('pwaGuideTitle').textContent = ios
+    ? 'Cài app trên iPhone / iPad (Safari)'
+    : 'Cài app trên điện thoại (Chrome / Edge)';
+  document.getElementById('pwaGuideSteps').innerHTML = ios ? `
+    <div class="pwa-step"><span class="pwa-step-num">1</span><span>Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone/iPad.</span></div>
+    <div class="pwa-step"><span class="pwa-step-num">2</span><span>Bấm nút <strong>Chia sẻ (⎋)</strong> ở thanh dưới cùng màn hình.</span></div>
+    <div class="pwa-step"><span class="pwa-step-num">3</span><span>Kéo xuống chọn <strong>“Thêm vào MH chính” (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</span></div>
+  ` : `
+    <div class="pwa-step"><span class="pwa-step-num">1</span><span>Mở trang này bằng <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong>.</span></div>
+    <div class="pwa-step"><span class="pwa-step-num">2</span><span>Bấm dấu <strong>⋮ (Menu)</strong> ở góc trên bên phải trình duyệt.</span></div>
+    <div class="pwa-step"><span class="pwa-step-num">3</span><span>Chọn <strong>“Cài đặt ứng dụng” (Install app)</strong> hoặc <strong>“Thêm vào màn hình chính”</strong>.</span></div>
+  `;
+  document.getElementById('pwaGuideModal').classList.remove('hidden');
+}
+
+function closePwaGuide() {
+  document.getElementById('pwaGuideModal').classList.add('hidden');
+}
+
+async function triggerInstallApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      document.getElementById('pwaBanner').classList.add('hidden');
+      document.getElementById('installAppBtn').classList.add('hidden');
+    }
+    return;
+  }
+  openPwaGuide();
+}
+
+(function initPwa() {
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  // Handle manifest app shortcuts (?tab=study / ?tab=random / ?tab=preset)
+  const urlTab = new URLSearchParams(window.location.search).get('tab');
+  if (urlTab && ['preset', 'random', 'study'].includes(urlTab)) {
+    switchHomeTab(urlTab);
+  }
+
+  // Online / Offline indicator
+  const syncOnline = () => {
+    const el = document.getElementById('offlinePill');
+    if (el) el.classList.toggle('hidden', navigator.onLine);
+  };
+  window.addEventListener('online', syncOnline);
+  window.addEventListener('offline', syncOnline);
+  syncOnline();
+
+  if (isStandalonePwa()) return;
+
+  // Show install button in topbar for both iOS and Android/Desktop
+  const installBtn = document.getElementById('installAppBtn');
+  if (installBtn) installBtn.classList.remove('hidden');
+
+  // Show subtle bottom banner on iOS mobile if not dismissed
+  if (isIosDevice() && !isPwaBannerDismissed()) {
+    setTimeout(() => {
+      if (!currentExam && !isStandalonePwa()) {
+        document.getElementById('pwaBanner').classList.remove('hidden');
+      }
+    }, 2500);
+  }
+
+  // Native Android/Chrome/Edge install prompt hook
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.classList.remove('hidden');
+    if (!isPwaBannerDismissed() && !currentExam) {
+      document.getElementById('pwaBanner').classList.remove('hidden');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+    document.getElementById('pwaBanner').classList.add('hidden');
+  });
+})();
 </script>
 </body>
 </html>
