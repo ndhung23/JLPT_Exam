@@ -51,10 +51,6 @@ body {
   line-height: 1.6;
 }
 button, select, input { font-family: inherit; }
-.no-copy {
-  -webkit-user-select: none;
-  user-select: none;
-}
 .topbar {
   position: sticky;
   top: 0;
@@ -460,7 +456,7 @@ button, select, input { font-family: inherit; }
   </section>
 
   <!-- EXAM VIEW -->
-  <section id="examView" class="hidden no-copy" oncontextmenu="return false">
+  <section id="examView" class="hidden">
     <div id="resultBanner" class="result-banner hidden"></div>
     <div class="sec-tabs" id="sectionTabs"></div>
     <div class="exam-layout">
