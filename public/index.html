@@ -1203,6 +1203,481 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .scroll-top-btn.show { opacity: 1; pointer-events: auto; }
 .scroll-top-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
 
+/* ===== STUDY / DOCUMENTS TAB ===== */
+.study-subtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.study-subtab {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.study-subtab:hover { border-color: var(--primary); }
+.study-subtab.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+[data-theme="dark"] .study-subtab.active { color: var(--primary); }
+.study-subtab .sub-cnt {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.study-subtab.active .sub-cnt {
+  background: var(--primary);
+  color: #fff;
+  border-color: transparent;
+}
+
+.study-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.study-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.study-lvl-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.study-lvl-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.study-lvl-btn:hover { border-color: var(--primary); color: var(--text); }
+.study-lvl-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+.search-input {
+  width: 100%;
+  padding: 9px 36px 9px 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  pointer-events: none;
+  opacity: 0.65;
+}
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: var(--surface-3);
+  color: var(--muted);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear:hover { color: var(--text); }
+
+.study-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Vocab cards */
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 780px) { .vocab-grid { grid-template-columns: 1fr; } }
+.vocab-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 13px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.vocab-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.vocab-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vocab-word-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vocab-kanji {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.vocab-kana {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 0.9rem;
+  color: var(--primary-hover);
+  font-weight: 600;
+}
+[data-theme="dark"] .vocab-kana { color: var(--primary); }
+.hv-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--coral-soft);
+  color: var(--coral-text);
+  letter-spacing: 0.02em;
+}
+.vocab-meaning {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.vocab-example {
+  margin-top: 2px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.85rem;
+}
+.vocab-example .ex-ja {
+  font-family: "Noto Sans JP", sans-serif;
+  color: var(--text);
+  font-weight: 500;
+}
+.vocab-example .ex-vi {
+  color: var(--muted);
+  margin-top: 2px;
+}
+.kanji-char-link {
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 1px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.kanji-char-link:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Study blur mode */
+.study-blur-on .blur-target {
+  filter: blur(6px);
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.16s ease;
+}
+.study-blur-on .blur-target.revealed {
+  filter: none;
+  user-select: text;
+}
+
+/* Grammar cards */
+.grammar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 860px) { .grammar-grid { grid-template-columns: 1fr; } }
+.grammar-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.grammar-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.grammar-pattern {
+  font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--primary-hover);
+}
+[data-theme="dark"] .grammar-pattern { color: var(--primary); }
+.grammar-form {
+  font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--primary-soft);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--primary);
+}
+
+/* Kanji grid (styled with practice crosshair matching logo!) */
+.kanji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.kanji-tile {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 10px 12px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+.kanji-tile:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.kanji-tile-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.kanji-glyph-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kanji-glyph-box::before,
+.kanji-glyph-box::after {
+  content: "";
+  position: absolute;
+  background: var(--border);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.kanji-glyph-box::before { width: 1px; height: 80%; }
+.kanji-glyph-box::after { height: 1px; width: 80%; }
+.kanji-glyph {
+  position: relative;
+  z-index: 1;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+.kanji-hv {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--coral-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.kanji-sample {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Kanji detail modal */
+.kanji-modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+.kanji-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.kanji-detail-box {
+  width: 92px;
+  height: 92px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-strong);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kanji-detail-box::before,
+.kanji-detail-box::after {
+  content: "";
+  position: absolute;
+  background: var(--border);
+  opacity: 0.7;
+}
+.kanji-detail-box::before { width: 1px; height: 82%; }
+.kanji-detail-box::after { height: 1px; width: 82%; }
+.kanji-detail-glyph {
+  position: relative;
+  z-index: 1;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.kanji-words-list {
+  overflow-y: auto;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 4px;
+}
+
+/* Pagination */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.pager-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.page-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.page-jump input {
+  width: 64px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+}
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
@@ -1279,6 +1754,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <div class="segmented" role="tablist">
         <button id="tabPreset" class="seg-btn active" role="tab" onclick="switchHomeTab('preset')">📝 Bộ đề chuẩn JLPT</button>
         <button id="tabRandom" class="seg-btn" role="tab" onclick="switchHomeTab('random')">🎲 Sinh đề ngẫu nhiên</button>
+        <button id="tabStudy" class="seg-btn" role="tab" onclick="switchHomeTab('study')">📚 Tài liệu</button>
       </div>
       <div id="overallProgressBadge" style="font-size:0.86rem;color:var(--muted);font-weight:600;"></div>
     </div>
@@ -1344,6 +1820,43 @@ button:focus-visible, select:focus-visible, input:focus-visible {
         <div id="genSummaryText" style="font-size:0.9rem;color:var(--muted);font-weight:600;"></div>
         <button id="btnStartRand" class="btn btn-primary btn-lg" onclick="startRandomExam()">🎲 Bắt đầu luyện đề ngẫu nhiên</button>
       </div>
+    </div>
+
+    <!-- TAB 3: STUDY MATERIALS (VOCAB + GRAMMAR + KANJI) -->
+    <div id="studyPanel" class="panel hidden">
+      <div class="study-subtabs" role="tablist">
+        <button type="button" id="st-vocab" class="study-subtab active" onclick="switchStudyType('vocab')">
+          📚 Từ vựng <span id="cnt-vocab" class="sub-cnt">...</span>
+        </button>
+        <button type="button" id="st-grammar" class="study-subtab" onclick="switchStudyType('grammar')">
+          📘 Ngữ pháp <span id="cnt-grammar" class="sub-cnt">...</span>
+        </button>
+        <button type="button" id="st-kanji" class="study-subtab" onclick="switchStudyType('kanji')">
+          漢 Hán tự <span id="cnt-kanji" class="sub-cnt">...</span>
+        </button>
+      </div>
+
+      <div class="study-toolbar">
+        <div class="study-toolbar-row">
+          <div class="study-lvl-pills" id="studyLevelPills"></div>
+          <button type="button" id="studyBlurBtn" class="btn btn-sm" onclick="toggleStudyBlur()">🙈 Ẩn nghĩa (Tự ôn)</button>
+        </div>
+        <div class="study-toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="studySearchInput" class="search-input" placeholder="Tìm Kanji, Hiragana, Hán Việt hoặc nghĩa tiếng Việt..." autocomplete="off" />
+            <button type="button" id="studySearchClear" class="search-clear hidden" onclick="clearStudySearch()" aria-label="Xóa từ khóa">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-meta-bar">
+        <span id="studyCountInfo">Đang tải tài liệu...</span>
+        <span id="studyTip" style="font-size:0.8rem;">💡 Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra chi tiết Hán tự &amp; từ ghép.</span>
+      </div>
+
+      <div id="studyContent"></div>
+      <div id="studyPager" class="pager hidden"></div>
     </div>
   </section>
 
@@ -1425,6 +1938,30 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   </div>
 </div>
 
+<!-- Kanji Detail Modal -->
+<div id="kanjiModal" class="overlay hidden" onclick="if(event.target===this)closeKanjiModal()">
+  <div class="kanji-modal-card">
+    <div class="kanji-detail-head">
+      <div class="kanji-detail-box">
+        <span id="kdGlyph" class="kanji-detail-glyph">日</span>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span id="kdLevel" class="lvl-pill lvl-N5">N5</span>
+          <span id="kdWordCount" style="font-size:0.82rem;color:var(--muted);font-weight:700;"></span>
+        </div>
+        <div id="kdHv" style="font-size:1.25rem;font-weight:800;color:var(--coral-text);margin-bottom:6px;">NHẬT</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="kdSpeakBtn">🔊 Đọc chữ Hán</button>
+          <button type="button" class="btn btn-sm btn-soft" id="kdFilterVocabBtn">🔍 Lọc từ vựng chứa chữ này</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="closeKanjiModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div id="kdWordsList" class="kanji-words-list"></div>
+  </div>
+</div>
+
 <script>
 const LEVEL_META = [
   { lvl: 'N5', name: 'Sơ cấp 1', desc: '55 câu/đề · Từ vựng & Kanji (27), Ngữ pháp ★ & đoạn văn (21), Đọc hiểu (7).', time: 65 },
@@ -1503,6 +2040,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeNavDrawer();
     closeModal();
+    closeKanjiModal();
   }
 });
 
@@ -1583,8 +2121,14 @@ function switchHomeTab(tab) {
   activeHomeTab = tab;
   document.getElementById('tabPreset').classList.toggle('active', tab === 'preset');
   document.getElementById('tabRandom').classList.toggle('active', tab === 'random');
+  document.getElementById('tabStudy').classList.toggle('active', tab === 'study');
   document.getElementById('presetPanel').classList.toggle('hidden', tab !== 'preset');
   document.getElementById('randomPanel').classList.toggle('hidden', tab !== 'random');
+  document.getElementById('studyPanel').classList.toggle('hidden', tab !== 'study');
+  if (tab === 'study' && !studyState.loaded) {
+    renderStudyLevelPills();
+    fetchStudyData();
+  }
 }
 
 function selectLevel(lvl) {
@@ -1710,13 +2254,344 @@ async function initHome() {
       `<span class="stat-chip">📝 ${st.total_exams || 0} Đề chuẩn (N5 → N1)</span>`,
       `<span class="stat-chip">📚 ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
       `<span class="stat-chip">📘 ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu ngữ pháp</span>`,
+      `<span class="stat-chip">漢 ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
     ].join('');
+    document.getElementById('cnt-vocab').textContent = (st.vocab_total || 0).toLocaleString('vi-VN');
+    document.getElementById('cnt-grammar').textContent = (st.grammar_total || 0).toLocaleString('vi-VN');
+    document.getElementById('cnt-kanji').textContent = (st.kanji_total || 0).toLocaleString('vi-VN');
     renderHomeExams();
+    renderStudyLevelPills();
   } catch (e) {
     showError('Không thể kết nối API: ' + e.message);
   }
 }
 initHome();
+
+// ===== STUDY / DOCUMENTS MODULE =====
+const studyState = {
+  type: 'vocab', // vocab | grammar | kanji
+  level: 'N5',   // ALL | N5..N1
+  q: '',
+  page: 1,
+  blur: false,
+  loaded: false,
+  reqId: 0,
+};
+let studySearchTimer = null;
+
+function studyLimitFor(type) {
+  if (type === 'grammar') return 24;
+  if (type === 'kanji') return 48;
+  return 36;
+}
+
+function linkKanjiChars(text) {
+  if (!text) return '';
+  return escHtml(text).replace(/([\u4e00-\u9faf\u3400-\u4dbf])/g,
+    '<span class="kanji-char-link" title="Xem chi tiết chữ Hán $1" onclick="openKanjiDetail(\'$1\')">$1</span>'
+  );
+}
+
+function switchStudyType(type) {
+  studyState.type = type;
+  studyState.page = 1;
+  for (const t of ['vocab', 'grammar', 'kanji']) {
+    document.getElementById('st-' + t).classList.toggle('active', t === type);
+  }
+  const input = document.getElementById('studySearchInput');
+  const placeholders = {
+    vocab: 'Tìm Kanji, Hiragana, Hán Việt hoặc nghĩa tiếng Việt...',
+    grammar: 'Tìm mẫu ngữ pháp, cách nối hoặc nghĩa (vd: ことにしている, vì...)',
+    kanji: 'Tìm chữ Hán hoặc âm Hán Việt (vd: 学, NHÂN, THỰC...)',
+  };
+  input.placeholder = placeholders[type];
+
+  const blurBtn = document.getElementById('studyBlurBtn');
+  blurBtn.classList.toggle('hidden', type === 'kanji');
+
+  const tipEl = document.getElementById('studyTip');
+  if (type === 'vocab') tipEl.textContent = '💡 Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra Hán tự & từ ghép.';
+  else if (type === 'grammar') tipEl.textContent = '💡 Mẹo: Bật "Ẩn nghĩa" rồi bấm vào từng mục để tự kiểm tra trí nhớ.';
+  else tipEl.textContent = '💡 Mẹo: Bấm vào bất kỳ ô chữ Hán nào để xem toàn bộ từ ghép chứa chữ đó.';
+
+  renderStudyLevelPills();
+  fetchStudyData();
+}
+
+function selectStudyLevel(lvl) {
+  studyState.level = lvl;
+  studyState.page = 1;
+  renderStudyLevelPills();
+  fetchStudyData();
+}
+
+function renderStudyLevelPills() {
+  const container = document.getElementById('studyLevelPills');
+  if (!container) return;
+  const st = metaData.stats || {};
+  const byMap = studyState.type === 'vocab'
+    ? (st.vocab_by_level || {})
+    : (studyState.type === 'grammar' ? (st.grammar_by_level || {}) : (st.kanji_by_level || {}));
+  const total = studyState.type === 'vocab'
+    ? (st.vocab_total || 0)
+    : (studyState.type === 'grammar' ? (st.grammar_total || 0) : (st.kanji_total || 0));
+
+  const levels = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
+  container.innerHTML = levels.map(l => {
+    const cnt = l === 'ALL' ? total : (byMap[l] || 0);
+    const label = l === 'ALL' ? 'Tất cả' : l;
+    const active = studyState.level === l ? 'active' : '';
+    return `<button type="button" class="study-lvl-btn ${active}" onclick="selectStudyLevel('${l}')">${label}${cnt ? ` (${cnt.toLocaleString('vi-VN')})` : ''}</button>`;
+  }).join('');
+}
+
+function toggleStudyBlur() {
+  studyState.blur = !studyState.blur;
+  const btn = document.getElementById('studyBlurBtn');
+  btn.textContent = studyState.blur ? '👁 Hiện nghĩa' : '🙈 Ẩn nghĩa (Tự ôn)';
+  btn.classList.toggle('btn-primary', studyState.blur);
+  const content = document.getElementById('studyContent');
+  content.classList.toggle('study-blur-on', studyState.blur);
+  if (!studyState.blur) {
+    for (const el of content.querySelectorAll('.revealed')) el.classList.remove('revealed');
+  }
+}
+
+function clearStudySearch() {
+  const input = document.getElementById('studySearchInput');
+  input.value = '';
+  studyState.q = '';
+  studyState.page = 1;
+  document.getElementById('studySearchClear').classList.add('hidden');
+  fetchStudyData();
+  input.focus();
+}
+
+document.getElementById('studySearchInput').addEventListener('input', (e) => {
+  const val = e.target.value;
+  document.getElementById('studySearchClear').classList.toggle('hidden', !val.trim());
+  clearTimeout(studySearchTimer);
+  studySearchTimer = setTimeout(() => {
+    studyState.q = val.trim();
+    studyState.page = 1;
+    fetchStudyData();
+  }, 220);
+});
+
+async function fetchStudyData(scrollTop = false) {
+  const myId = ++studyState.reqId;
+  const content = document.getElementById('studyContent');
+  const pager = document.getElementById('studyPager');
+  content.innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted);font-weight:600;">⏳ Đang tải dữ liệu...</div>';
+  pager.classList.add('hidden');
+
+  try {
+    const limit = studyLimitFor(studyState.type);
+    const qs = new URLSearchParams({
+      type: studyState.type,
+      level: studyState.level,
+      q: studyState.q,
+      page: String(studyState.page),
+      limit: String(limit),
+    });
+    const data = await apiFetch('/api/study?' + qs.toString());
+    if (myId !== studyState.reqId) return; // stale request
+    studyState.loaded = true;
+    studyState.page = data.page;
+    renderStudyResults(data);
+    if (scrollTop) {
+      document.getElementById('studyPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } catch (e) {
+    if (myId !== studyState.reqId) return;
+    content.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">⚠ ${escHtml(e.message)}</div>`;
+  }
+}
+
+function renderStudyResults(data) {
+  const content = document.getElementById('studyContent');
+  const countEl = document.getElementById('studyCountInfo');
+  content.classList.toggle('study-blur-on', studyState.blur && data.type !== 'kanji');
+
+  if (!data.items || !data.items.length) {
+    countEl.textContent = '0 kết quả';
+    content.innerHTML = '<div style="padding:36px;text-align:center;color:var(--muted);">Không tìm thấy mục nào phù hợp. Thử đổi cấp độ sang <strong>Tất cả</strong> hoặc đổi từ khóa khác.</div>';
+    document.getElementById('studyPager').classList.add('hidden');
+    return;
+  }
+
+  const from = (data.page - 1) * data.limit + 1;
+  const to = from + data.items.length - 1;
+  const typeNames = { vocab: 'từ vựng', grammar: 'mẫu ngữ pháp', kanji: 'chữ Hán' };
+  countEl.textContent = `Hiển thị ${from.toLocaleString('vi-VN')}–${to.toLocaleString('vi-VN')} / ${data.total.toLocaleString('vi-VN')} ${typeNames[data.type]}`;
+
+  if (data.type === 'vocab') {
+    content.innerHTML = `<div class="vocab-grid">${data.items.map(w => {
+      const mainDisplay = w.kanji ? linkKanjiChars(w.kanji) : escHtml(w.kana);
+      const speakText = w.kanji || w.kana;
+      return `
+        <div class="vocab-card">
+          <div class="vocab-top">
+            <div class="vocab-word-line">
+              <span class="vocab-kanji">${mainDisplay}</span>
+              ${w.kanji && w.kana ? `<span class="vocab-kana">${escHtml(w.kana)}</span>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <span class="lvl-pill lvl-${w.level}">${w.level}</span>
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="speakJa(${JSON.stringify(speakText).replace(/"/g, '&quot;')})">🔊</button>
+            </div>
+          </div>
+          ${w.hv ? `<div><span class="hv-tag">${escHtml(w.hv)}</span></div>` : ''}
+          <div class="vocab-meaning blur-target" onclick="this.classList.toggle('revealed')">${escHtml(w.meaning)}</div>
+          ${w.exJa ? `
+            <div class="vocab-example">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                <div class="ex-ja">${escHtml(w.exJa)}</div>
+                <button type="button" class="icon-btn" style="padding:2px 6px;font-size:0.74rem;" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(w.exJa).replace(/"/g, '&quot;')})">🔊</button>
+              </div>
+              ${w.exVi ? `<div class="ex-vi blur-target" onclick="this.classList.toggle('revealed')">${escHtml(w.exVi)}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('')}</div>`;
+  } else if (data.type === 'grammar') {
+    content.innerHTML = `<div class="grammar-grid">${data.items.map(g => `
+      <div class="grammar-card">
+        <div class="vocab-top">
+          <div class="grammar-pattern">${escHtml(g.pattern)}</div>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+            <span class="lvl-pill lvl-${g.level}">${g.level}</span>
+            ${g.exJa ? `<button type="button" class="icon-btn" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(g.exJa).replace(/"/g, '&quot;')})">🔊</button>` : ''}
+          </div>
+        </div>
+        ${g.formation ? `<div class="grammar-form">📐 ${escHtml(g.formation)}</div>` : ''}
+        <div class="vocab-meaning blur-target" onclick="this.classList.toggle('revealed')">${escHtml(g.meaning)}</div>
+        ${g.exJa ? `
+          <div class="vocab-example">
+            <div class="ex-ja">${escHtml(g.exJa)}</div>
+            ${g.exVi ? `<div class="ex-vi blur-target" onclick="this.classList.toggle('revealed')">${escHtml(g.exVi)}</div>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `).join('')}</div>`;
+  } else if (data.type === 'kanji') {
+    content.innerHTML = `<div class="kanji-grid">${data.items.map(k => {
+      const sample = k.sampleWords && k.sampleWords[0] ? `${k.sampleWords[0].kanji} (${k.sampleWords[0].meaning})` : '';
+      return `
+        <button type="button" class="kanji-tile" onclick="openKanjiDetail('${k.char}')">
+          <div class="kanji-tile-head">
+            <span class="lvl-pill lvl-${k.level}">${k.level}</span>
+            <span>${k.wordCount} từ</span>
+          </div>
+          <div class="kanji-glyph-box">
+            <span class="kanji-glyph">${escHtml(k.char)}</span>
+          </div>
+          <div class="kanji-hv">${escHtml(k.hv || '—')}</div>
+          <div class="kanji-sample" title="${escHtml(sample)}">${escHtml(sample || 'Xem chi tiết')}</div>
+        </button>
+      `;
+    }).join('')}</div>`;
+  }
+
+  renderStudyPager(data.page, data.totalPages);
+}
+
+function renderStudyPager(page, totalPages) {
+  const pager = document.getElementById('studyPager');
+  if (totalPages <= 1) { pager.classList.add('hidden'); return; }
+  pager.classList.remove('hidden');
+
+  const pages = [];
+  const add = (p) => { if (!pages.includes(p)) pages.push(p); };
+  add(1);
+  for (let p = Math.max(2, page - 2); p <= Math.min(totalPages - 1, page + 2); p++) add(p);
+  if (totalPages > 1) add(totalPages);
+
+  let btnsHtml = `<button type="button" class="page-btn" ${page <= 1 ? 'disabled' : ''} onclick="goStudyPage(${page - 1})">← Trước</button>`;
+  let prev = 0;
+  for (const p of pages) {
+    if (prev && p - prev > 1) btnsHtml += `<span style="padding:0 4px;color:var(--muted);">…</span>`;
+    btnsHtml += `<button type="button" class="page-btn ${p === page ? 'active' : ''}" onclick="goStudyPage(${p})">${p}</button>`;
+    prev = p;
+  }
+  btnsHtml += `<button type="button" class="page-btn" ${page >= totalPages ? 'disabled' : ''} onclick="goStudyPage(${page + 1})">Sau →</button>`;
+
+  pager.innerHTML = `
+    <div class="pager-btns">${btnsHtml}</div>
+    <div class="page-jump">
+      <span>Trang</span>
+      <input type="number" min="1" max="${totalPages}" value="${page}" onchange="goStudyPage(parseInt(this.value,10)||1)" />
+      <span>/ ${totalPages}</span>
+    </div>
+  `;
+}
+
+function goStudyPage(p) {
+  studyState.page = Math.max(1, p);
+  fetchStudyData(true);
+}
+
+// ===== KANJI DETAIL MODAL =====
+async function openKanjiDetail(ch) {
+  const modal = document.getElementById('kanjiModal');
+  const listEl = document.getElementById('kdWordsList');
+  document.getElementById('kdGlyph').textContent = ch;
+  document.getElementById('kdHv').textContent = 'Đang tải...';
+  document.getElementById('kdWordCount').textContent = '';
+  listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">⏳ Đang tải danh sách từ ghép...</div>';
+  modal.classList.remove('hidden');
+
+  try {
+    const data = await apiFetch('/api/study?type=kanji_detail&char=' + encodeURIComponent(ch));
+    const lvlEl = document.getElementById('kdLevel');
+    lvlEl.textContent = data.level;
+    lvlEl.className = 'lvl-pill lvl-' + data.level;
+    document.getElementById('kdHv').textContent = data.hv || '(Chưa có âm Hán Việt đơn lẻ)';
+    document.getElementById('kdWordCount').textContent = `Xuất hiện trong ${data.wordCount} từ vựng`;
+    document.getElementById('kdSpeakBtn').onclick = () => speakJa(data.char);
+    document.getElementById('kdFilterVocabBtn').onclick = () => {
+      closeKanjiModal();
+      if (activeHomeTab !== 'study') switchHomeTab('study');
+      studyState.type = 'vocab';
+      studyState.level = 'ALL';
+      studyState.q = data.char;
+      studyState.page = 1;
+      document.getElementById('studySearchInput').value = data.char;
+      document.getElementById('studySearchClear').classList.remove('hidden');
+      for (const t of ['vocab', 'grammar', 'kanji']) {
+        document.getElementById('st-' + t).classList.toggle('active', t === 'vocab');
+      }
+      document.getElementById('studyBlurBtn').classList.remove('hidden');
+      renderStudyLevelPills();
+      fetchStudyData(true);
+    };
+
+    listEl.innerHTML = data.words.map(w => `
+      <div class="vocab-card" style="padding:11px 14px;">
+        <div class="vocab-top">
+          <div class="vocab-word-line">
+            <span class="vocab-kanji" style="font-size:1.1rem;">${escHtml(w.kanji || w.kana)}</span>
+            ${w.kana ? `<span class="vocab-kana">${escHtml(w.kana)}</span>` : ''}
+            ${w.hv ? `<span class="hv-tag">${escHtml(w.hv)}</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+            <span class="lvl-pill lvl-${w.level}">${w.level}</span>
+            <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(w.kanji || w.kana).replace(/"/g, '&quot;')})">🔊</button>
+          </div>
+        </div>
+        <div class="vocab-meaning" style="font-size:0.9rem;">${escHtml(w.meaning)}</div>
+        ${w.exJa ? `<div class="vocab-example" style="padding:6px 9px;font-size:0.82rem;"><div class="ex-ja">${escHtml(w.exJa)}</div>${w.exVi ? `<div class="ex-vi">${escHtml(w.exVi)}</div>` : ''}</div>` : ''}
+      </div>
+    `).join('');
+  } catch (e) {
+    listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--err);">⚠ ${escHtml(e.message)}</div>`;
+  }
+}
+
+function closeKanjiModal() {
+  document.getElementById('kanjiModal').classList.add('hidden');
+}
 
 // ===== START EXAMS =====
 async function startPresetExam(level, index) {

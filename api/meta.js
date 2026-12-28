@@ -10,7 +10,15 @@ module.exports = (req, res) => {
     return sendJson(res, 429, { error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' }, { 'Retry-After': rl.retryAfterSec });
   }
 
-  const { exams, vocabBank, grammarBank } = loadStore();
+  const { exams, vocabBank, grammarBank, kanjiBank } = loadStore();
+  const countByLvl = (arr, getLvl) => {
+    const out = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
+    for (const x of arr) {
+      const l = getLvl(x);
+      if (out[l] !== undefined) out[l]++;
+    }
+    return out;
+  };
   const summarize = (list) =>
     list.map((ex, index) => ({
       index,
@@ -35,6 +43,10 @@ module.exports = (req, res) => {
     stats: {
       vocab_total: vocabBank.length,
       grammar_total: grammarBank.length,
+      kanji_total: kanjiBank.length,
+      vocab_by_level: countByLvl(vocabBank, (w) => w[0]),
+      grammar_by_level: countByLvl(grammarBank, (g) => g[0]),
+      kanji_by_level: countByLvl(kanjiBank, (k) => k.level),
       n5_exams: exams.N5.length,
       n4_exams: exams.N4.length,
       n3_exams: exams.N3.length,

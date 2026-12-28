@@ -10,6 +10,7 @@ const routes = {
   '/api/exam': require('./api/exam'),
   '/api/random': require('./api/random'),
   '/api/submit': require('./api/submit'),
+  '/api/study': require('./api/study'),
 };
 
 const MIME = {
