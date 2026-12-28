@@ -1,0 +1,39 @@
+const { loadStore } = require('./_lib/store');
+const { checkRateLimit, sendJson } = require('./_lib/security');
+
+module.exports = (req, res) => {
+  if (req.method !== 'GET') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+  const rl = checkRateLimit(req, 'meta', 60, 5 * 60 * 1000);
+  if (!rl.allowed) {
+    return sendJson(res, 429, { error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' }, { 'Retry-After': rl.retryAfterSec });
+  }
+
+  const { exams, vocabBank, grammarBank } = loadStore();
+  const summarize = (list) =>
+    list.map((ex, index) => ({
+      index,
+      exam_id: ex.exam_id,
+      title: ex.title,
+      level: ex.level,
+      time_limit_minutes: ex.time_limit_minutes,
+      question_count: ex.sections.reduce(
+        (acc, s) => acc + s.mondai.reduce((a2, m) => a2 + m.questions.length, 0),
+        0
+      ),
+    }));
+
+  return sendJson(res, 200, {
+    exams: {
+      N5: summarize(exams.N5),
+      N4: summarize(exams.N4),
+    },
+    stats: {
+      vocab_total: vocabBank.length,
+      grammar_total: grammarBank.length,
+      n5_exams: exams.N5.length,
+      n4_exams: exams.N4.length,
+    },
+  });
+};

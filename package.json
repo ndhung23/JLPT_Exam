@@ -1,0 +1,13 @@
+{
+  "name": "jlpt-exam-simulator-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protected JLPT N5-N1 Exam Simulator for Vercel Serverless Functions",
+  "scripts": {
+    "dev": "node server-local.js",
+    "start": "node server-local.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
