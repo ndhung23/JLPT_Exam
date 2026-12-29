@@ -6,6 +6,8 @@ const DATA_DIR = path.join(__dirname, 'data');
 let cache = null;
 let pastIndexCache = null;
 const pastLevelCache = {};
+let mockIndexCache = null;
+const mockLevelCache = {};
 
 function loadPastIndex() {
   if (pastIndexCache) return pastIndexCache;
@@ -24,6 +26,25 @@ function loadPastLevel(level) {
   if (!fs.existsSync(p)) return [];
   pastLevelCache[lvl] = JSON.parse(fs.readFileSync(p, 'utf8'));
   return pastLevelCache[lvl];
+}
+
+function loadMockIndex() {
+  if (mockIndexCache) return mockIndexCache;
+  const p = path.join(DATA_DIR, 'mock_index.json');
+  mockIndexCache = fs.existsSync(p)
+    ? JSON.parse(fs.readFileSync(p, 'utf8'))
+    : { N5: [], N4: [], N3: [], N2: [], N1: [] };
+  return mockIndexCache;
+}
+
+function loadMockLevel(level) {
+  const lvl = String(level || '').toUpperCase();
+  if (!['N5', 'N4', 'N3', 'N2', 'N1'].includes(lvl)) return null;
+  if (mockLevelCache[lvl]) return mockLevelCache[lvl];
+  const p = path.join(DATA_DIR, `mock_${lvl.toLowerCase()}.json`);
+  if (!fs.existsSync(p)) return [];
+  mockLevelCache[lvl] = JSON.parse(fs.readFileSync(p, 'utf8'));
+  return mockLevelCache[lvl];
 }
 
 const LEVEL_ORDER = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
@@ -189,4 +210,4 @@ function stripExamForClient(exam) {
   };
 }
 
-module.exports = { loadStore, loadPastIndex, loadPastLevel, stripExamForClient, normalizeText };
+module.exports = { loadStore, loadPastIndex, loadPastLevel, loadMockIndex, loadMockLevel, stripExamForClient, normalizeText };

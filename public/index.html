@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="JLPT Exam" />
-<meta name="description" content="Phòng thi thử JLPT trực tuyến từ N5 đến N1 với 178 bộ đề chuẩn (kèm file nghe 聴解), kho từ vựng, ngữ pháp, Hán tự và bộ sinh đề ngẫu nhiên." />
+<meta name="description" content="Phòng thi thử JLPT trực tuyến từ N5 đến N1 với 198 bộ đề chuẩn (kèm 146 đề có file nghe 聴解), kho từ vựng, ngữ pháp, Hán tự và bộ sinh đề ngẫu nhiên." />
 <meta property="og:title" content="JLPT Simulator — Phòng Thi Thử Trực Tuyến (N5 – N1)" />
-<meta property="og:description" content="178 bộ đề JLPT N5–N1 (126 đề thi thật có Nghe hiểu), 13.268 từ vựng, 887 ngữ pháp và 2.091 chữ Hán." />
+<meta property="og:description" content="198 bộ đề JLPT N5–N1 (126 đề thi thật + 20 đề thi thử Pro có Nghe hiểu & lời giải), 13.268 từ vựng, 887 ngữ pháp và 2.091 chữ Hán." />
 <meta property="og:image" content="/logo-512.png" />
 <title>JLPT Simulator — Phòng Thi Thử Trực Tuyến (N5 – N1)</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
@@ -3205,13 +3205,14 @@ const MODE_LABELS = {
 let metaData = {
   exams: { N5: [], N4: [], N3: [], N2: [], N1: [] },
   pastExams: { N5: [], N4: [], N3: [], N2: [], N1: [] },
+  mockExams: { N5: [], N4: [], N3: [], N2: [], N1: [] },
   stats: {},
 };
 let activeHomeTab = 'preset';
 let activeLevel = localStorage.getItem('jlpt_active_level') || 'N5';
 if (!['N5', 'N4', 'N3', 'N2', 'N1'].includes(activeLevel)) activeLevel = 'N5';
-let activeExamSource = localStorage.getItem('jlpt_exam_source') || 'past'; // 'past' | 'preset'
-if (!['past', 'preset'].includes(activeExamSource)) activeExamSource = 'past';
+let activeExamSource = localStorage.getItem('jlpt_exam_source') || 'past'; // 'past' | 'mock' | 'preset'
+if (!['past', 'mock', 'preset'].includes(activeExamSource)) activeExamSource = 'past';
 let pastYearFilter = 'ALL';
 
 let genState = { level: 'N4', mode: 'mixed', count: 20, lessonFrom: '', lessonTo: '' };
@@ -3531,14 +3532,17 @@ function setPastYearFilter(yr) {
 function renderHomeExams() {
   const scores = getSavedScores();
 
-  // Compute overall completed across BOTH past exams & preset exams
+  // Compute overall completed across past exams, Pro mock exams & preset exams
   let totalAll = 0;
   let doneAll = 0;
   for (const cfg of LEVEL_META) {
     const pList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+    const mList = (metaData.mockExams && metaData.mockExams[cfg.lvl]) || [];
     const sList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
-    totalAll += pList.length + sList.length;
-    doneAll += pList.filter(ex => !!scores[ex.exam_id]).length + sList.filter(ex => !!scores[ex.exam_id]).length;
+    totalAll += pList.length + mList.length + sList.length;
+    doneAll += pList.filter(ex => !!scores[ex.exam_id]).length
+      + mList.filter(ex => !!scores[ex.exam_id]).length
+      + sList.filter(ex => !!scores[ex.exam_id]).length;
   }
   const overallEl = document.getElementById('overallProgressBadge');
   if (overallEl) {
@@ -3549,9 +3553,12 @@ function renderHomeExams() {
   const tabsEl = document.getElementById('levelTabs');
   tabsEl.innerHTML = LEVEL_META.map(cfg => {
     const pList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+    const mList = (metaData.mockExams && metaData.mockExams[cfg.lvl]) || [];
     const sList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
-    const totalLvl = pList.length + sList.length;
-    const doneLvl = pList.filter(ex => !!scores[ex.exam_id]).length + sList.filter(ex => !!scores[ex.exam_id]).length;
+    const totalLvl = pList.length + mList.length + sList.length;
+    const doneLvl = pList.filter(ex => !!scores[ex.exam_id]).length
+      + mList.filter(ex => !!scores[ex.exam_id]).length
+      + sList.filter(ex => !!scores[ex.exam_id]).length;
     const active = activeLevel === cfg.lvl ? 'active' : '';
     return `
       <button type="button" class="lvl-tab ${active}" onclick="selectLevel('${cfg.lvl}')">
@@ -3564,9 +3571,10 @@ function renderHomeExams() {
     `;
   }).join('');
 
-  // Render source switcher (Official 2010-2026 Past Exams with Audio vs Curated Practice Sets)
+  // Render source switcher (Official 2010-2026 Past Exams vs Pro Mock Exams with Audio+Exp vs Curated Practice Sets)
   const cfg = LEVEL_META.find(x => x.lvl === activeLevel) || LEVEL_META[0];
   const pastList = (metaData.pastExams && metaData.pastExams[cfg.lvl]) || [];
+  const mockList = (metaData.mockExams && metaData.mockExams[cfg.lvl]) || [];
   const presetList = (metaData.exams && metaData.exams[cfg.lvl]) || [];
 
   const years = [...new Set(pastList.map(ex => ex.year).filter(Boolean))].sort((a, b) => b - a);
@@ -3584,6 +3592,9 @@ function renderHomeExams() {
       <button type="button" class="source-pill ${activeExamSource === 'past' ? 'active' : ''}" onclick="selectExamSource('past')">
         ${ico('award')} Đề thi thật 2010–2026 (${pastList.length})
       </button>
+      <button type="button" class="source-pill ${activeExamSource === 'mock' ? 'active' : ''}" onclick="selectExamSource('mock')">
+        ${ico('headphones')} Đề thi thử Pro · Full Nghe &amp; Giải (${mockList.length})
+      </button>
       <button type="button" class="source-pill ${activeExamSource === 'preset' ? 'active' : ''}" onclick="selectExamSource('preset')">
         ${ico('book')} Bộ đề luyện tập (${presetList.length})
       </button>
@@ -3591,7 +3602,7 @@ function renderHomeExams() {
     ${yearSelectHtml}
   `;
 
-  let displayList = activeExamSource === 'past' ? pastList : presetList;
+  let displayList = activeExamSource === 'past' ? pastList : (activeExamSource === 'mock' ? mockList : presetList);
   if (activeExamSource === 'past' && pastYearFilter !== 'ALL') {
     displayList = pastYearFilter === 'TEXTBOOK'
       ? pastList.filter(ex => !ex.year)
@@ -3612,6 +3623,17 @@ function renderHomeExams() {
       </div>
       ${nextItem ? `<button class="btn btn-primary" onclick="startExam('past', '${cfg.lvl}', ${nextItem.index})">${ico('play')} Làm ngay ${escHtml(nextItem.short_label)}</button>` : ''}
     `;
+  } else if (activeExamSource === 'mock') {
+    document.getElementById('levelBanner').innerHTML = `
+      <div>
+        <h2>
+          <span class="lvl-pill lvl-${cfg.lvl}">${cfg.lvl}</span>
+          Đề thi thử Pro JLPT ${cfg.lvl} (${mockList.length} đề) — Full Nghe hiểu MP3 &amp; Giải thích chi tiết tiếng Việt ${ico('headphones')}
+        </h2>
+        <p>Bộ đề mô phỏng sát cấu trúc JLPT mới nhất kèm <strong>audio MP3 từng câu</strong>, <strong>lời giải chi tiết</strong>, phân tích đáp án sai, dịch nghĩa và <strong>Script hội thoại</strong>.</p>
+      </div>
+      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('mock', '${cfg.lvl}', ${nextItem.index})">${ico('play')} Làm ngay ${escHtml(nextItem.short_label)}</button>` : ''}
+    `;
   } else {
     const quickNum = nextItem ? String(nextItem.index + 1).padStart(2, '0') : '01';
     document.getElementById('levelBanner').innerHTML = `
@@ -3628,16 +3650,19 @@ function renderHomeExams() {
 
   const gridEl = document.getElementById('examCardsGrid');
   if (!displayList.length) {
-    gridEl.innerHTML = '<div style="color:var(--muted);padding:12px;">Không có đề thi nào khớp bộ lọc.</div>';
+    gridEl.innerHTML = activeExamSource === 'mock'
+      ? '<div style="color:var(--muted);padding:12px;">Bộ Đề thi thử Pro hiện có 20 đề cho các cấp độ N5, N4, N3, N2 (5 đề/cấp độ). Với N1, bạn hãy chọn tab <strong>Đề thi thật 2010–2026</strong> hoặc <strong>Bộ đề luyện tập</strong> ở trên.</div>'
+      : '<div style="color:var(--muted);padding:12px;">Không có đề thi nào khớp bộ lọc.</div>';
     return;
   }
 
   gridEl.innerHTML = displayList.map((ex) => {
     const idx = ex.index;
     const isPast = activeExamSource === 'past';
+    const isMock = activeExamSource === 'mock';
     const label = isPast
       ? (ex.year ? `Kỳ ${String(ex.month).padStart(2, '0')}/${ex.year}` : ex.short_label)
-      : `Đề số ${String(idx + 1).padStart(2, '0')}`;
+      : (isMock ? (ex.short_label || `Đề thử Pro ${String(idx + 1).padStart(2, '0')}`) : `Đề số ${String(idx + 1).padStart(2, '0')}`);
     const sc = scores[ex.exam_id];
     let badgeHtml = '<span class="score-badge none">Chưa làm</span>';
     let passCls = '';
@@ -3809,7 +3834,7 @@ async function initHome() {
     metaData = await apiFetch('/api/meta');
     const st = metaData.stats || {};
     document.getElementById('bankStats').innerHTML = [
-      `<span class="stat-chip">${ico('file-text')} ${st.total_exams || 0} Đề (${st.past_exams_total || 0} đề thi thật)</span>`,
+      `<span class="stat-chip">${ico('file-text')} ${st.total_exams || 0} Đề (${(st.past_exams_total || 0) + (st.mock_exams_total || 0)} đề có Nghe)</span>`,
       `<span class="stat-chip">${ico('book-open')} ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
       `<span class="stat-chip">${ico('book')} ${(st.grammar_total || 0).toLocaleString('vi-VN')} ngữ pháp</span>`,
       `<span class="stat-chip">${ico('languages')} ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
@@ -4226,7 +4251,7 @@ async function startRandomExam() {
 
 function retryCurrentExam() {
   if (!currentModeInfo) return goHome();
-  if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past') {
+  if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past' || currentModeInfo.type === 'mock') {
     startExam(currentModeInfo.type, currentModeInfo.level, currentModeInfo.index || 0);
   } else {
     startRandomExam();
@@ -4591,7 +4616,7 @@ async function selectOption(qNum, optIdx) {
 
   checkingNums.add(qNum);
   try {
-    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past')
+    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past' || currentModeInfo.type === 'mock')
       ? { type: currentModeInfo.type, level: currentModeInfo.level, index: currentModeInfo.index, number: qNum, choice: optIdx }
       : { type: 'random', sessionToken: randomSessionToken, number: qNum, choice: optIdx };
 
@@ -4727,7 +4752,7 @@ async function submitExam() {
   if (topBtn) topBtn.disabled = true;
 
   try {
-    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past')
+    const payload = (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past' || currentModeInfo.type === 'mock')
       ? { type: currentModeInfo.type, level: currentModeInfo.level, index: currentModeInfo.index, answers }
       : { type: 'random', sessionToken: randomSessionToken, answers };
 
@@ -4742,7 +4767,7 @@ async function submitExam() {
     stopTimer();
     document.getElementById('pauseOverlay').classList.add('hidden');
 
-    if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past') {
+    if (currentModeInfo.type === 'preset' || currentModeInfo.type === 'past' || currentModeInfo.type === 'mock') {
       saveExamScore(gradeResult.exam_id, gradeResult.percent, gradeResult.passed);
     }
 

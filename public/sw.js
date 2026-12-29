@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'jlpt-pwa-v1';
+const CACHE_VERSION = 'jlpt-pwa-v2';
 const APP_SHELL = [
   '/',
   '/manifest.json',

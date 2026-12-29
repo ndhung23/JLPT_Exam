@@ -1,4 +1,4 @@
-const { loadStore, loadPastLevel, stripExamForClient } = require('./_lib/store');
+const { loadStore, loadPastLevel, loadMockLevel, stripExamForClient } = require('./_lib/store');
 const { checkRateLimit, sendJson } = require('./_lib/security');
 
 module.exports = (req, res) => {
@@ -24,6 +24,8 @@ module.exports = (req, res) => {
   let list = null;
   if (source === 'past') {
     list = loadPastLevel(level);
+  } else if (source === 'mock') {
+    list = loadMockLevel(level);
   } else {
     const { exams } = loadStore();
     list = exams[level];

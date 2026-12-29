@@ -1,4 +1,4 @@
-const { loadStore, loadPastLevel } = require('./_lib/store');
+const { loadStore, loadPastLevel, loadMockLevel } = require('./_lib/store');
 const { checkRateLimit, decryptToken, sendJson, readJsonBody } = require('./_lib/security');
 
 module.exports = async (req, res) => {
@@ -18,13 +18,15 @@ module.exports = async (req, res) => {
   const body = await readJsonBody(req);
   const userAnswers = body.answers && typeof body.answers === 'object' ? body.answers : {};
 
-  // Case 1: Preset Exam or Past Exam (N5 -> N1)
-  if (body.type === 'preset' || body.type === 'past') {
+  // Case 1: Preset Exam, Past Exam, or Pro Mock Exam (N5 -> N1)
+  if (body.type === 'preset' || body.type === 'past' || body.type === 'mock') {
     const level = String(body.level || '').toUpperCase();
     const index = parseInt(body.index, 10);
     let list = null;
     if (body.type === 'past') {
       list = loadPastLevel(level);
+    } else if (body.type === 'mock') {
+      list = loadMockLevel(level);
     } else {
       const { exams } = loadStore();
       list = exams[level];
