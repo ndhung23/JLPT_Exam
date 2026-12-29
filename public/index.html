@@ -3524,7 +3524,7 @@ function renderStudyResults(data) {
           ${w.exJa ? `
             <div class="vocab-example">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-                <div class="ex-ja">${escHtml(w.exJa)}</div>
+                <div class="ex-ja">${renderRuby(w.exJaRuby || w.exJa, false)}</div>
                 <button type="button" class="icon-btn" style="padding:2px 6px;font-size:0.74rem;" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(w.exJa).replace(/"/g, '&quot;')})">🔊</button>
               </div>
               ${w.exVi ? `<div class="ex-vi blur-target" onclick="this.classList.toggle('revealed')">${escHtml(w.exVi)}</div>` : ''}
@@ -3543,11 +3543,11 @@ function renderStudyResults(data) {
             ${g.exJa ? `<button type="button" class="icon-btn" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(g.exJa).replace(/"/g, '&quot;')})">🔊</button>` : ''}
           </div>
         </div>
-        ${g.formation ? `<div class="grammar-form">📐 ${escHtml(g.formation)}</div>` : ''}
+        ${g.formation ? `<div class="grammar-form">📐 ${renderRuby(g.formationRuby || g.formation, false)}</div>` : ''}
         <div class="vocab-meaning blur-target" onclick="this.classList.toggle('revealed')">${escHtml(g.meaning)}</div>
         ${g.exJa ? `
           <div class="vocab-example">
-            <div class="ex-ja">${escHtml(g.exJa)}</div>
+            <div class="ex-ja">${renderRuby(g.exJaRuby || g.exJa, false)}</div>
             ${g.exVi ? `<div class="ex-vi blur-target" onclick="this.classList.toggle('revealed')">${escHtml(g.exVi)}</div>` : ''}
           </div>
         ` : ''}

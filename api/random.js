@@ -1,5 +1,44 @@
-const { loadStore, annotatePlainWithRuby } = require('./_lib/store');
+const { loadStore } = require('./_lib/store');
 const { checkRateLimit, encryptToken, sendJson, readJsonBody } = require('./_lib/security');
+
+// Replace exact plain-text target span inside a {Kanji|furi} ruby string with '（　　　）'
+function maskRubyTarget(rubyStr, target) {
+  if (!rubyStr || !target) return rubyStr;
+  const segs = [];
+  const re = /\{([^|{}]+)\|([^|{}]+)\}|([^{]+)/g;
+  let m;
+  let plain = '';
+  while ((m = re.exec(rubyStr)) !== null) {
+    if (m[1] !== undefined) {
+      segs.push({ raw: m[0], plain: m[1], start: plain.length, end: plain.length + m[1].length });
+      plain += m[1];
+    } else {
+      segs.push({ raw: m[3], plain: m[3], start: plain.length, end: plain.length + m[3].length });
+      plain += m[3];
+    }
+  }
+  const idx = plain.indexOf(target);
+  if (idx === -1) return rubyStr.replace(target, '（　　　）');
+  const endIdx = idx + target.length;
+  let out = '';
+  let inserted = false;
+  for (const s of segs) {
+    if (s.end <= idx || s.start >= endIdx) {
+      out += s.raw;
+    } else {
+      // Partial overlap on a plain segment (non-ruby)
+      if (!s.raw.startsWith('{')) {
+        if (s.start < idx) out += s.plain.slice(0, idx - s.start);
+        if (!inserted) { out += '（　　　）'; inserted = true; }
+        if (s.end > endIdx) out += s.plain.slice(endIdx - s.start);
+      } else if (!inserted) {
+        out += '（　　　）';
+        inserted = true;
+      }
+    }
+  }
+  return out;
+}
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -43,11 +82,13 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       usedKeys.add(key);
       const opts = shuffle([g[2], ...dist]);
       const tag = g[6] && lessonLabel ? `${g[0]} · ${lessonLabel} ${g[6]}` : g[0];
+      const patDisp = g[7] || g[1];
+      const formDisp = g[8] || g[3];
       return {
         sectionId: 'grammar',
         number: num,
         meta_prefix: `[${tag}] `,
-        prompt: `Mẫu ngữ pháp <u>${g[1]}</u> có nghĩa nào đúng nhất?${g[3] ? ' (' + annotatePlainWithRuby(g[3]) + ')' : ''}`,
+        prompt: `Mẫu ngữ pháp <u>${patDisp}</u> có nghĩa nào đúng nhất?${formDisp ? ' (' + formDisp + ')' : ''}`,
         options: opts,
         answer_index: opts.indexOf(g[2]),
         explanation_vi: `${g[1]} (${tag}): ${g[2]}.${g[4] ? ' Ví dụ: ' + g[4] + (g[5] ? ' — ' + g[5] : '') : ''}`,
@@ -56,7 +97,7 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
 
     if (vPool.length < 1 || vDistPool.length < 4) continue;
     const w = vPool[Math.floor(Math.random() * vPool.length)];
-    const [lvl, kana, kanji, hv, meaning, exJa, exVi, les] = w;
+    const [lvl, kana, kanji, hv, meaning, exJa, exVi, les, kanjiRuby, exJaRuby] = w;
     const key = 'v:' + chosen + ':' + (kanji || kana);
     if (usedKeys.has(key)) continue;
     const tag = les && lessonLabel ? `${lvl} · ${lessonLabel} ${les}` : lvl;
@@ -128,18 +169,30 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
     if (chosen === 'context_fill') {
       const target = kanji || kana;
       if (!exJa || !target || target.length < 2 || !exJa.includes(target)) continue;
-      const masked = exJa.replace(target, '（　　　）');
-      const dist = pickDistractors(vDistPool, target, (x) => x[2] || x[1], 3);
-      if (dist.length < 3) continue;
+      const targetRuby = kanjiRuby || target;
+      const distEntries = [];
+      const seen = new Set([target]);
+      let tries = 0;
+      while (distEntries.length < 3 && tries < 400) {
+        tries++;
+        const cand = vDistPool[Math.floor(Math.random() * vDistPool.length)];
+        const cPlain = cand[2] || cand[1];
+        if (cPlain && !seen.has(cPlain)) {
+          seen.add(cPlain);
+          distEntries.push(cand[8] || cPlain);
+        }
+      }
+      if (distEntries.length < 3) continue;
       usedKeys.add(key);
-      const opts = shuffle([target, ...dist]);
+      const maskedRuby = maskRubyTarget(exJaRuby || exJa, target);
+      const opts = shuffle([targetRuby, ...distEntries]);
       return {
         sectionId: 'vocab',
         number: num,
         meta_prefix: `[${tag}] Điền từ thích hợp: `,
-        prompt: annotatePlainWithRuby(masked),
-        options: opts.map((o) => annotatePlainWithRuby(o)),
-        answer_index: opts.indexOf(target),
+        prompt: maskedRuby,
+        options: opts,
+        answer_index: opts.indexOf(targetRuby),
         explanation_vi: `Đáp án: ${target}（${kana}${hv ? ' - ' + hv : ''} = ${meaning}）. Câu đầy đủ: ${exJa}${exVi ? ' — ' + exVi : ''}`,
       };
     }
