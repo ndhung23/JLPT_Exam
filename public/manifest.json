@@ -46,6 +46,12 @@
       "icons": [{ "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
+      "name": "Học từ vựng (Flashcards)",
+      "short_name": "Học từ",
+      "url": "/?tab=flash",
+      "icons": [{ "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Tài liệu Từ vựng · Ngữ pháp · Hán tự",
       "short_name": "Tài liệu",
       "url": "/?tab=study",

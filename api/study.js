@@ -56,6 +56,54 @@ module.exports = (req, res) => {
     });
   }
 
+  // 0. Quizlet Flashcard Deck lookup by level + optional lesson range
+  if (type === 'deck') {
+    const lvl = level === 'ALL' ? 'N4' : level;
+    const rawFrom = url.searchParams.get('lessonFrom');
+    const rawTo = url.searchParams.get('lessonTo');
+    let fromL = rawFrom !== null && rawFrom !== '' ? parseInt(rawFrom, 10) : NaN;
+    let toL = rawTo !== null && rawTo !== '' ? parseInt(rawTo, 10) : NaN;
+    const hasRange = !isNaN(fromL) || !isNaN(toL);
+    if (hasRange) {
+      if (isNaN(fromL)) fromL = toL;
+      if (isNaN(toL)) toL = fromL;
+      if (fromL > toL) [fromL, toL] = [toL, fromL];
+    }
+    const maxDeck = Math.min(250, Math.max(10, parseInt(url.searchParams.get('limit') || '200', 10) || 200));
+
+    const matched = [];
+    for (let i = 0; i < vocabBank.length; i++) {
+      const w = vocabBank[i];
+      if (w[0] !== lvl) continue;
+      if (hasRange && (typeof w[7] !== 'number' || w[7] < fromL || w[7] > toL)) continue;
+      matched.push({ idx: i, w });
+    }
+    const total = matched.length;
+    const sliced = matched.slice(0, maxDeck);
+    const items = sliced.map(({ idx, w }) => ({
+      id: `${w[0]}_${idx}`,
+      level: w[0],
+      kana: w[1] || '',
+      kanji: w[2] || '',
+      hv: w[3] || '',
+      meaning: w[4] || '',
+      exJa: w[5] || '',
+      exVi: w[6] || '',
+      lesson: typeof w[7] === 'number' ? w[7] : null,
+      kanjiRuby: w[8] || w[2] || '',
+      exJaRuby: w[9] || w[5] || '',
+    }));
+    return sendJson(res, 200, {
+      type: 'deck',
+      level: lvl,
+      lessonFrom: hasRange ? fromL : null,
+      lessonTo: hasRange ? toL : null,
+      total,
+      returned: items.length,
+      items,
+    });
+  }
+
   // 1. Vocabulary
   if (type === 'vocab') {
     const matched = [];

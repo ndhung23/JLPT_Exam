@@ -2103,6 +2103,314 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 [data-theme="dark"] .quick-toggle.on { color: var(--primary); }
 
+/* ===== QUIZLET-STYLE VOCAB STUDY SUITE ===== */
+.qz-setup-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.qz-setup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qz-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.qz-mode-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 10px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.qz-mode-btn:hover { border-color: var(--primary); }
+.qz-mode-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
+}
+
+.qz-deck-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.qz-stage {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* 3D Flashcard */
+.fc-scene {
+  perspective: 1200px;
+  width: 100%;
+  min-height: 310px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+}
+.fc-card {
+  position: relative;
+  width: 100%;
+  min-height: 310px;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.fc-face.fc-back {
+  transform: rotateY(180deg);
+  border-color: var(--primary);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+}
+.fc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 6px;
+  gap: 8px;
+}
+.fc-main-jp {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+}
+.fc-main-vi {
+  font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.4;
+}
+.fc-sub-kana {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-hover);
+}
+[data-theme="dark"] .fc-sub-kana { color: var(--primary); }
+.fc-example-box {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+.fc-hint-bar {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.fc-rate-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.fc-rate-btn {
+  padding: 13px 16px;
+  border-radius: 13px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.fc-rate-btn.still {
+  background: var(--err-bg);
+  color: var(--err);
+  border-color: var(--err-border);
+}
+.fc-rate-btn.still:hover { filter: brightness(0.96); transform: translateY(-1px); }
+.fc-rate-btn.know {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+.fc-rate-btn.know:hover { filter: brightness(0.96); transform: translateY(-1px); }
+.fc-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.star-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.star-btn.starred {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* Learn & Write cards */
+.qz-card-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.qz-learn-prompt {
+  text-align: center;
+  padding: 14px 8px 20px;
+}
+.qz-write-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+.qz-write-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+.qz-write-input.ok { border-color: var(--ok); background: var(--ok-bg); }
+.qz-write-input.wrong { border-color: var(--err); background: var(--err-bg); }
+
+/* Match game */
+.qz-match-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.qz-match-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.match-tile {
+  min-height: 92px;
+  padding: 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.16s ease;
+  word-break: break-word;
+}
+.match-tile.is-jp {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.06rem;
+}
+.match-tile:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
+.match-tile.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+.match-tile.matched {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.88);
+}
+.match-tile.wrong-shake {
+  border-color: var(--err);
+  background: var(--err-bg);
+  animation: shakeTile 0.32s ease;
+}
+@keyframes shakeTile {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.qz-done-card {
+  background: var(--surface);
+  border: 2px solid var(--ok);
+  border-radius: 18px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {
@@ -2147,24 +2455,36 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .stats-strip { gap: 6px; margin-top: 12px; }
   .stat-chip { font-size: 0.74rem; padding: 4px 9px; }
 
-  /* 3-tab Mode Bar: clean equal 3 columns like native mobile tab bar */
+  /* 4-tab Mode Bar: clean equal 2x2 or 4-col bar on phone */
   .mode-bar { margin-bottom: 14px; gap: 8px; }
   .segmented {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 3px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+    gap: 4px;
   }
   .seg-btn {
-    padding: 9px 4px;
-    font-size: 0.77rem;
+    padding: 9px 6px;
+    font-size: 0.78rem;
     justify-content: center;
     text-align: center;
-    gap: 4px;
+    gap: 5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* Quizlet mobile adjustments */
+  .qz-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .qz-mode-btn { padding: 9px 6px; font-size: 0.8rem; }
+  .fc-scene, .fc-card { min-height: 280px; }
+  .fc-face { padding: 16px; }
+  .fc-rate-btn { padding: 12px 10px; font-size: 0.86rem; }
+  .qz-match-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .match-tile { min-height: 78px; padding: 7px; font-size: 0.8rem; }
+  .match-tile.is-jp { font-size: 0.94rem; }
+  .qz-card-box { padding: 16px 14px; }
 
   /* Main panel */
   .panel { padding: 14px 12px; border-radius: 15px; }
@@ -2379,6 +2699,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <div class="segmented" role="tablist">
         <button id="tabPreset" class="seg-btn active" role="tab" onclick="switchHomeTab('preset')">📝 Bộ đề chuẩn JLPT</button>
         <button id="tabRandom" class="seg-btn" role="tab" onclick="switchHomeTab('random')">🎲 Sinh đề ngẫu nhiên</button>
+        <button id="tabFlash" class="seg-btn" role="tab" onclick="switchHomeTab('flash')">🃏 Học từ vựng</button>
         <button id="tabStudy" class="seg-btn" role="tab" onclick="switchHomeTab('study')">📚 Tài liệu</button>
       </div>
       <div id="overallProgressBadge" style="font-size:0.86rem;color:var(--muted);font-weight:600;"></div>
@@ -2499,6 +2820,50 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
       <div id="studyContent"></div>
       <div id="studyPager" class="pager hidden"></div>
+    </div>
+
+    <!-- TAB 4: QUIZLET-STYLE VOCAB STUDY (FLASHCARDS / LEARN / MATCH / WRITE) -->
+    <div id="flashPanel" class="panel hidden">
+      <div class="qz-setup-bar">
+        <div class="qz-setup-row">
+          <div class="study-lvl-pills" id="qzLevelPills">
+            <button type="button" class="study-lvl-btn" data-lvl="N5" onclick="setQzLevel('N5')">N5</button>
+            <button type="button" class="study-lvl-btn active" data-lvl="N4" onclick="setQzLevel('N4')">N4</button>
+            <button type="button" class="study-lvl-btn" data-lvl="N3" onclick="setQzLevel('N3')">N3</button>
+            <button type="button" class="study-lvl-btn" data-lvl="N2" onclick="setQzLevel('N2')">N2</button>
+            <button type="button" class="study-lvl-btn" data-lvl="N1" onclick="setQzLevel('N1')">N1</button>
+          </div>
+          <div class="study-lvl-pills" id="qzFilterPills">
+            <button type="button" class="study-lvl-btn active" data-f="all" onclick="setQzFilter('all')">Tất cả thẻ</button>
+            <button type="button" class="study-lvl-btn" data-f="unlearned" onclick="setQzFilter('unlearned')">Chưa thuộc</button>
+            <button type="button" class="study-lvl-btn" data-f="starred" onclick="setQzFilter('starred')">★ Đánh sao</button>
+          </div>
+        </div>
+        <div class="qz-setup-row">
+          <div class="range-controls">
+            <label style="font-size:0.82rem;font-weight:700;color:var(--text-2);" for="qzFrom">Phạm vi:</label>
+            <select id="qzFrom" class="range-select" style="min-width:118px;padding:6px 10px;" onchange="onQzRangeChange()"></select>
+            <span style="color:var(--muted);font-weight:800;">→</span>
+            <select id="qzTo" class="range-select" style="min-width:118px;padding:6px 10px;" onchange="onQzRangeChange()"></select>
+          </div>
+          <div class="chip-group" id="qzRangePresets"></div>
+        </div>
+      </div>
+
+      <div class="qz-modes" role="tablist">
+        <button type="button" id="qzm-cards" class="qz-mode-btn active" onclick="setQzMode('cards')">🃏 Thẻ ghi nhớ</button>
+        <button type="button" id="qzm-learn" class="qz-mode-btn" onclick="setQzMode('learn')">🎯 Học trắc nghiệm</button>
+        <button type="button" id="qzm-match" class="qz-mode-btn" onclick="setQzMode('match')">🧩 Ghép thẻ</button>
+        <button type="button" id="qzm-write" class="qz-mode-btn" onclick="setQzMode('write')">⌨ Gõ kiểm tra</button>
+      </div>
+
+      <div class="qz-deck-stats">
+        <span id="qzStatsText">Đang tải bộ thẻ từ vựng...</span>
+        <button type="button" id="qzResetProgBtn" class="btn btn-sm" onclick="resetQzDeckMastery()">↺ Đặt lại tiến độ bộ này</button>
+      </div>
+      <div class="progress-bar" style="margin-bottom:18px;"><div id="qzProgressFill" class="progress-bar-fill"></div></div>
+
+      <div id="qzWorkspace" class="qz-stage"></div>
     </div>
   </section>
 
@@ -3018,13 +3383,19 @@ function switchHomeTab(tab) {
   activeHomeTab = tab;
   document.getElementById('tabPreset').classList.toggle('active', tab === 'preset');
   document.getElementById('tabRandom').classList.toggle('active', tab === 'random');
+  document.getElementById('tabFlash').classList.toggle('active', tab === 'flash');
   document.getElementById('tabStudy').classList.toggle('active', tab === 'study');
   document.getElementById('presetPanel').classList.toggle('hidden', tab !== 'preset');
   document.getElementById('randomPanel').classList.toggle('hidden', tab !== 'random');
+  document.getElementById('flashPanel').classList.toggle('hidden', tab !== 'flash');
   document.getElementById('studyPanel').classList.toggle('hidden', tab !== 'study');
   if (tab === 'study' && !studyState.loaded) {
     renderStudyLevelPills();
     fetchStudyData();
+  }
+  if (tab === 'flash' && !qzState.loaded) {
+    renderQzRangeSelectors();
+    fetchQzDeck();
   }
 }
 
@@ -3339,6 +3710,7 @@ async function initHome() {
     renderHomeExams();
     renderStudyLevelPills();
     renderGenRangeUI();
+    renderQzRangeSelectors();
   } catch (e) {
     showError('Không thể kết nối API: ' + e.message);
   }
@@ -4375,12 +4747,6 @@ async function triggerInstallApp() {
     });
   }
 
-  // Handle manifest app shortcuts (?tab=study / ?tab=random / ?tab=preset)
-  const urlTab = new URLSearchParams(window.location.search).get('tab');
-  if (urlTab && ['preset', 'random', 'study'].includes(urlTab)) {
-    switchHomeTab(urlTab);
-  }
-
   // Online / Offline indicator
   const syncOnline = () => {
     const el = document.getElementById('offlinePill');
@@ -4420,6 +4786,801 @@ async function triggerInstallApp() {
     if (installBtn) installBtn.classList.add('hidden');
     document.getElementById('pwaBanner').classList.add('hidden');
   });
+})();
+
+// ===== QUIZLET-STYLE VOCABULARY LEARNING MODULE =====
+const qzState = {
+  level: 'N4',
+  from: 26,
+  to: 30,
+  filter: 'all',    // all | unlearned | starred
+  mode: 'cards',    // cards | learn | match | write
+  frontLang: 'jp',  // jp | vi
+  autoSpeak: false,
+  loaded: false,
+  rawDeck: [],
+  // Flashcards state
+  cardsQueue: [],
+  cardIdx: 0,
+  flipped: false,
+  stillPile: [],
+  knownRound: 0,
+  // Learn state
+  learnQueue: [],
+  learnStreak: 0,
+  learnDone: 0,
+  learnTotal: 0,
+  learnAnswered: false,
+  learnOpts: [],
+  // Match state
+  matchTiles: [],
+  matchSelected: null,
+  matchMatchedCount: 0,
+  matchTimer: null,
+  matchStartMs: 0,
+  matchElapsed: 0,
+  // Write state
+  writeQueue: [],
+  writeIdx: 0,
+  writeCorrect: 0,
+  writeChecked: false,
+  writeHintLevel: 0,
+};
+
+function getQzStore() {
+  try {
+    const d = JSON.parse(localStorage.getItem('jlpt_quizlet_v1') || '{}');
+    return { mastered: d.mastered || {}, starred: d.starred || {}, matchBest: d.matchBest || {} };
+  } catch {
+    return { mastered: {}, starred: {}, matchBest: {} };
+  }
+}
+function saveQzStore(store) {
+  localStorage.setItem('jlpt_quizlet_v1', JSON.stringify(store));
+}
+
+function qzShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setQzLevel(lvl) {
+  qzState.level = lvl;
+  const cfg = getRangeCfg(lvl) || { min: 1, max: 20 };
+  qzState.from = cfg.min;
+  qzState.to = Math.min(cfg.max, cfg.min + 4);
+  for (const b of document.querySelectorAll('#qzLevelPills .study-lvl-btn')) {
+    b.classList.toggle('active', b.dataset.lvl === lvl);
+  }
+  renderQzRangeSelectors();
+  fetchQzDeck();
+}
+
+function setQzFilter(f) {
+  qzState.filter = f;
+  for (const b of document.querySelectorAll('#qzFilterPills .study-lvl-btn')) {
+    b.classList.toggle('active', b.dataset.f === f);
+  }
+  startQzModeSession();
+}
+
+function setQzMode(mode) {
+  stopMatchTimer();
+  qzState.mode = mode;
+  for (const m of ['cards', 'learn', 'match', 'write']) {
+    const el = document.getElementById('qzm-' + m);
+    if (el) el.classList.toggle('active', m === mode);
+  }
+  startQzModeSession();
+}
+
+function renderQzRangeSelectors() {
+  const fromSel = document.getElementById('qzFrom');
+  const toSel = document.getElementById('qzTo');
+  const preEl = document.getElementById('qzRangePresets');
+  if (!fromSel || !toSel || !preEl) return;
+
+  const cfg = getRangeCfg(qzState.level) || { label: 'Bài', min: 1, max: 25 };
+  let opts = `<option value="">Tất cả (${cfg.label} ${cfg.min}–${cfg.max})</option>`;
+  for (let i = cfg.min; i <= cfg.max; i++) {
+    opts += `<option value="${i}">${cfg.label} ${i}</option>`;
+  }
+  fromSel.innerHTML = opts;
+  toSel.innerHTML = opts;
+  fromSel.value = qzState.from !== '' ? String(qzState.from) : '';
+  toSel.value = qzState.to !== '' ? String(qzState.to) : '';
+
+  const presets = [];
+  for (let s = cfg.min; s <= cfg.max; s += 5) {
+    const e = Math.min(cfg.max, s + 4);
+    presets.push({ label: `${cfg.label} ${s}–${e}`, from: s, to: e });
+  }
+  presets.push({ label: 'Tất cả', from: '', to: '' });
+
+  preEl.innerHTML = presets.map(p => {
+    const active = String(qzState.from) === String(p.from) && String(qzState.to) === String(p.to) ? 'active' : '';
+    return `<button type="button" class="choice-chip ${active}" style="padding:4px 10px;font-size:0.78rem;" onclick="pickQzPreset('${p.from}','${p.to}')">${p.label}</button>`;
+  }).join('');
+}
+
+function pickQzPreset(f, t) {
+  qzState.from = f === '' ? '' : parseInt(f, 10);
+  qzState.to = t === '' ? '' : parseInt(t, 10);
+  renderQzRangeSelectors();
+  fetchQzDeck();
+}
+
+function onQzRangeChange() {
+  let f = document.getElementById('qzFrom').value;
+  let t = document.getElementById('qzTo').value;
+  if (f !== '' && t !== '' && parseInt(f, 10) > parseInt(t, 10)) {
+    t = f;
+    document.getElementById('qzTo').value = t;
+  }
+  qzState.from = f === '' ? '' : parseInt(f, 10);
+  qzState.to = t === '' ? '' : parseInt(t, 10);
+  renderQzRangeSelectors();
+  fetchQzDeck();
+}
+
+async function fetchQzDeck() {
+  stopMatchTimer();
+  const ws = document.getElementById('qzWorkspace');
+  ws.innerHTML = '<div style="padding:36px;text-align:center;color:var(--muted);font-weight:600;">⏳ Đang tải bộ thẻ từ vựng...</div>';
+  try {
+    const qs = new URLSearchParams({ type: 'deck', level: qzState.level, limit: '200' });
+    if (qzState.from !== '' || qzState.to !== '') {
+      qs.set('lessonFrom', String(qzState.from !== '' ? qzState.from : qzState.to));
+      qs.set('lessonTo', String(qzState.to !== '' ? qzState.to : qzState.from));
+    }
+    const data = await apiFetch('/api/study?' + qs.toString());
+    qzState.loaded = true;
+    qzState.rawDeck = data.items || [];
+    startQzModeSession();
+  } catch (e) {
+    ws.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">⚠ ${escHtml(e.message)}</div>`;
+  }
+}
+
+function getFilteredQzCards() {
+  const st = getQzStore();
+  if (qzState.filter === 'unlearned') return qzState.rawDeck.filter(c => !st.mastered[c.id]);
+  if (qzState.filter === 'starred') return qzState.rawDeck.filter(c => !!st.starred[c.id]);
+  return qzState.rawDeck.slice();
+}
+
+function updateQzDeckStats() {
+  const st = getQzStore();
+  const total = qzState.rawDeck.length;
+  const mastered = qzState.rawDeck.filter(c => !!st.mastered[c.id]).length;
+  const starred = qzState.rawDeck.filter(c => !!st.starred[c.id]).length;
+  const pct = total ? Math.round((mastered / total) * 100) : 0;
+  const cfg = getRangeCfg(qzState.level) || { label: 'Bài' };
+  const rangeStr = (qzState.from !== '' || qzState.to !== '')
+    ? ` · ${cfg.label} ${qzState.from === qzState.to ? qzState.from : `${qzState.from || qzState.to}→${qzState.to || qzState.from}`}`
+    : '';
+  document.getElementById('qzStatsText').textContent =
+    `JLPT ${qzState.level}${rangeStr}: Đã thuộc ${mastered}/${total} từ (${pct}%) · ★ ${starred} từ đánh sao`;
+  document.getElementById('qzProgressFill').style.width = `${pct}%`;
+}
+
+function resetQzDeckMastery() {
+  const st = getQzStore();
+  for (const c of qzState.rawDeck) delete st.mastered[c.id];
+  saveQzStore(st);
+  startQzModeSession();
+}
+
+function toggleQzStar(cardId, ev) {
+  if (ev) ev.stopPropagation();
+  const st = getQzStore();
+  if (st.starred[cardId]) delete st.starred[cardId];
+  else st.starred[cardId] = 1;
+  saveQzStore(st);
+  updateQzDeckStats();
+  if (qzState.mode === 'cards') renderFlashcardView();
+}
+
+function startQzModeSession(customCards = null) {
+  stopMatchTimer();
+  updateQzDeckStats();
+  const cards = customCards || getFilteredQzCards();
+  const ws = document.getElementById('qzWorkspace');
+
+  if (!cards.length) {
+    ws.innerHTML = `
+      <div class="qz-card-box" style="text-align:center;">
+        <div style="font-size:2rem;margin-bottom:8px;">🎉</div>
+        <h3 style="margin:0 0 6px;">Không có thẻ nào trong bộ lọc này</h3>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">Bạn đã thuộc hết hoặc chưa đánh sao từ nào. Hãy chuyển về <strong>Tất cả thẻ</strong> hoặc chọn phạm vi bài khác.</p>
+        <button type="button" class="btn btn-primary" onclick="setQzFilter('all')">Xem tất cả thẻ</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (qzState.mode === 'cards') {
+    qzState.cardsQueue = cards.slice();
+    qzState.cardIdx = 0;
+    qzState.flipped = false;
+    qzState.stillPile = [];
+    qzState.knownRound = 0;
+    renderFlashcardView();
+  } else if (qzState.mode === 'learn') {
+    qzState.learnQueue = qzShuffle(cards).slice(0, 30);
+    qzState.learnTotal = qzState.learnQueue.length;
+    qzState.learnDone = 0;
+    qzState.learnStreak = 0;
+    qzState.learnAnswered = false;
+    prepareLearnQuestion();
+    renderLearnView();
+  } else if (qzState.mode === 'match') {
+    startMatchRound(cards);
+  } else if (qzState.mode === 'write') {
+    qzState.writeQueue = qzShuffle(cards).slice(0, 25);
+    qzState.writeIdx = 0;
+    qzState.writeCorrect = 0;
+    qzState.writeChecked = false;
+    qzState.writeHintLevel = 0;
+    renderWriteView();
+  }
+}
+
+// --- MODE 1: 3D FLASHCARDS ---
+function renderFlashcardView() {
+  const ws = document.getElementById('qzWorkspace');
+  const total = qzState.cardsQueue.length;
+
+  if (qzState.cardIdx >= total) {
+    const stillCnt = qzState.stillPile.length;
+    ws.innerHTML = `
+      <div class="qz-done-card">
+        <div style="font-size:2.4rem;margin-bottom:6px;">${stillCnt === 0 ? '🏆' : '💪'}</div>
+        <h3 style="margin:0 0 6px;font-size:1.3rem;">Hoàn thành vòng thẻ ghi nhớ!</h3>
+        <p style="margin:0 0 18px;color:var(--muted);">Đã thuộc: <strong style="color:var(--ok);">${qzState.knownRound}</strong> · Cần ôn lại: <strong style="color:var(--err);">${stillCnt}</strong></p>
+        <div class="modal-actions">
+          ${stillCnt > 0 ? `<button type="button" class="btn btn-primary btn-lg" onclick="reviewStillCards()">🔁 Ôn lại ${stillCnt} thẻ chưa thuộc</button>` : ''}
+          <button type="button" class="btn btn-lg" onclick="startQzModeSession()">↻ Học lại bộ thẻ</button>
+          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('learn')">🎯 Chuyển sang Trắc nghiệm</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const card = qzState.cardsQueue[qzState.cardIdx];
+  const st = getQzStore();
+  const isStar = !!st.starred[card.id];
+  const cfg = getRangeCfg(card.level) || { label: 'Bài' };
+  const wordSpeak = card.kanji || card.kana;
+  const frontIsJp = qzState.frontLang === 'jp';
+
+  const frontMainHtml = frontIsJp
+    ? `<div class="fc-main-jp">${card.kanji ? renderRuby(card.kanjiRuby || card.kanji, false) : escHtml(card.kana)}</div>
+       ${card.kanji && card.hv ? `<span class="hv-tag">${escHtml(card.hv)}</span>` : ''}`
+    : `<div class="fc-main-vi">${escHtml(card.meaning)}</div>
+       ${card.hv ? `<span class="hv-tag">Hán Việt: ${escHtml(card.hv)}</span>` : ''}`;
+
+  const backMainHtml = frontIsJp
+    ? `${card.kana ? `<div class="fc-sub-kana">${escHtml(card.kana)}</div>` : ''}
+       <div class="fc-main-vi">${escHtml(card.meaning)}</div>
+       ${card.exJa ? `
+         <div class="fc-example-box" onclick="event.stopPropagation()">
+           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+             <div style="font-family:'Noto Sans JP',sans-serif;font-weight:600;">${renderRuby(card.exJaRuby || card.exJa, false)}</div>
+             <button type="button" class="icon-btn" style="padding:2px 6px;" onclick="speakJa(${JSON.stringify(card.exJa).replace(/"/g, '&quot;')})">🔊</button>
+           </div>
+           ${card.exVi ? `<div style="color:var(--muted);margin-top:3px;">${escHtml(card.exVi)}</div>` : ''}
+         </div>
+       ` : ''}`
+    : `<div class="fc-main-jp">${card.kanji ? renderRuby(card.kanjiRuby || card.kanji, false) : escHtml(card.kana)}</div>
+       ${card.kanji && card.kana ? `<div class="fc-sub-kana">${escHtml(card.kana)}</div>` : ''}
+       ${card.exJa ? `
+         <div class="fc-example-box" onclick="event.stopPropagation()">
+           <div style="font-family:'Noto Sans JP',sans-serif;font-weight:600;">${renderRuby(card.exJaRuby || card.exJa, false)}</div>
+           ${card.exVi ? `<div style="color:var(--muted);margin-top:3px;">${escHtml(card.exVi)}</div>` : ''}
+         </div>
+       ` : ''}`;
+
+  ws.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.84rem;color:var(--muted);font-weight:700;">
+      <span>Thẻ ${qzState.cardIdx + 1} / ${total}</span>
+      <span>✓ ${qzState.knownRound} · ✕ ${qzState.stillPile.length}</span>
+    </div>
+
+    <div class="fc-scene" id="fcScene" onclick="flipFlashcard()">
+      <div class="fc-card ${qzState.flipped ? 'flipped' : ''}" id="fcCard">
+        <div class="fc-face fc-front">
+          <div class="fc-top">
+            <span class="lvl-pill lvl-${card.level}">${card.level}${card.lesson ? ` · ${cfg.label} ${card.lesson}` : ''}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">🔊</button>
+              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${isStar ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div class="fc-center">${frontMainHtml}</div>
+          <div class="fc-hint-bar">Chạm vào thẻ (hoặc phím Space) để lật xem nghĩa</div>
+        </div>
+
+        <div class="fc-face fc-back">
+          <div class="fc-top">
+            <span class="lvl-pill lvl-${card.level}">ĐÁP ÁN</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">🔊</button>
+              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${isStar ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div class="fc-center">${backMainHtml}</div>
+          <div class="fc-hint-bar">Vuốt trái / bấm “Đang học” · Vuốt phải / bấm “Đã thuộc”</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-rate-row">
+      <button type="button" class="fc-rate-btn still" onclick="rateFlashcard(false)">✕ Đang học (←)</button>
+      <button type="button" class="fc-rate-btn know" onclick="rateFlashcard(true)">✓ Đã thuộc (→)</button>
+    </div>
+
+    <div class="fc-tools-row">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" onclick="shuffleFlashcards()">🔀 Trộn thẻ</button>
+        <button type="button" class="btn btn-sm" onclick="toggleQzFrontLang()">⇄ Mặt trước: ${frontIsJp ? 'Tiếng Nhật' : 'Tiếng Việt'}</button>
+        <button type="button" class="btn btn-sm ${qzState.autoSpeak ? 'btn-primary' : ''}" onclick="toggleQzAutoSpeak()">🔊 Tự đọc: ${qzState.autoSpeak ? 'Bật' : 'Tắt'}</button>
+      </div>
+      <button type="button" class="btn btn-sm" ${qzState.cardIdx === 0 ? 'disabled' : ''} onclick="prevFlashcard()">← Thẻ trước</button>
+    </div>
+  `;
+
+  // Touch swipe left/right on phone
+  const scene = document.getElementById('fcScene');
+  if (scene) {
+    let sx = 0, sy = 0;
+    scene.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, { passive: true });
+    scene.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        rateFlashcard(dx > 0);
+      }
+    }, { passive: true });
+  }
+
+  if (qzState.autoSpeak && frontIsJp && !qzState.flipped) {
+    speakJa(wordSpeak);
+  }
+}
+
+function flipFlashcard() {
+  qzState.flipped = !qzState.flipped;
+  const el = document.getElementById('fcCard');
+  if (el) el.classList.toggle('flipped', qzState.flipped);
+  if (qzState.flipped && qzState.autoSpeak && qzState.frontLang === 'vi') {
+    const c = qzState.cardsQueue[qzState.cardIdx];
+    if (c) speakJa(c.kanji || c.kana);
+  }
+}
+
+function rateFlashcard(known) {
+  const card = qzState.cardsQueue[qzState.cardIdx];
+  if (!card) return;
+  const st = getQzStore();
+  if (known) {
+    st.mastered[card.id] = 1;
+    qzState.knownRound++;
+  } else {
+    delete st.mastered[card.id];
+    qzState.stillPile.push(card);
+  }
+  saveQzStore(st);
+  qzState.cardIdx++;
+  qzState.flipped = false;
+  updateQzDeckStats();
+  renderFlashcardView();
+}
+
+function prevFlashcard() {
+  if (qzState.cardIdx <= 0) return;
+  qzState.cardIdx--;
+  qzState.flipped = false;
+  renderFlashcardView();
+}
+
+function shuffleFlashcards() {
+  qzState.cardsQueue = qzShuffle(qzState.cardsQueue);
+  qzState.cardIdx = 0;
+  qzState.flipped = false;
+  qzState.stillPile = [];
+  qzState.knownRound = 0;
+  renderFlashcardView();
+}
+
+function reviewStillCards() {
+  const pile = qzState.stillPile.slice();
+  startQzModeSession(pile);
+}
+
+function toggleQzFrontLang() {
+  qzState.frontLang = qzState.frontLang === 'jp' ? 'vi' : 'jp';
+  qzState.flipped = false;
+  renderFlashcardView();
+}
+
+function toggleQzAutoSpeak() {
+  qzState.autoSpeak = !qzState.autoSpeak;
+  renderFlashcardView();
+}
+
+// --- MODE 2: LEARN (ADAPTIVE MULTIPLE CHOICE) ---
+function prepareLearnQuestion() {
+  const cur = qzState.learnQueue[0];
+  if (!cur) return;
+  const pool = qzState.rawDeck.length >= 4 ? qzState.rawDeck : qzState.learnQueue;
+  const seen = new Set([cur.meaning]);
+  const dist = [];
+  let tries = 0;
+  while (dist.length < 3 && tries < 200) {
+    tries++;
+    const cand = pool[Math.floor(Math.random() * pool.length)];
+    if (cand && cand.meaning && !seen.has(cand.meaning)) {
+      seen.add(cand.meaning);
+      dist.push(cand.meaning);
+    }
+  }
+  qzState.learnOpts = qzShuffle([cur.meaning, ...dist]);
+  qzState.learnAnswered = false;
+}
+
+function renderLearnView() {
+  const ws = document.getElementById('qzWorkspace');
+  if (!qzState.learnQueue.length) {
+    ws.innerHTML = `
+      <div class="qz-done-card">
+        <div style="font-size:2.4rem;margin-bottom:6px;">🎯</div>
+        <h3 style="margin:0 0 6px;">Xuất sắc! Bạn đã nắm vững cả ${qzState.learnTotal} từ!</h3>
+        <p style="margin:0 0 18px;color:var(--muted);">Tất cả các từ trong vòng học này đã được đánh dấu Đã thuộc.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">🔁 Luyện vòng mới</button>
+          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('match')">🧩 Chơi Ghép thẻ</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const cur = qzState.learnQueue[0];
+  const speakTxt = cur.kanji || cur.kana;
+  const pct = Math.round((qzState.learnDone / Math.max(1, qzState.learnTotal)) * 100);
+
+  ws.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.84rem;color:var(--muted);font-weight:700;">
+      <span>Hoàn thành: ${qzState.learnDone} / ${qzState.learnTotal} (${pct}%)</span>
+      <span>🔥 Chuỗi đúng: ${qzState.learnStreak}</span>
+    </div>
+    <div class="qz-card-box">
+      <div class="fc-top">
+        <span class="lvl-pill lvl-${cur.level}">${cur.level}${cur.lesson ? ` · Bài ${cur.lesson}` : ''}</span>
+        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(speakTxt).replace(/"/g, '&quot;')})">🔊 Nghe</button>
+      </div>
+      <div class="qz-learn-prompt">
+        <div class="fc-main-jp">${cur.kanji ? renderRuby(cur.kanjiRuby || cur.kanji, false) : escHtml(cur.kana)}</div>
+        ${cur.hv ? `<span class="hv-tag">${escHtml(cur.hv)}</span>` : ''}
+      </div>
+      <div class="opts-grid" id="qzLearnOpts">
+        ${qzState.learnOpts.map((opt, i) => `
+          <button type="button" class="opt-btn" onclick="answerLearn(${i})">
+            <span class="opt-idx">${i + 1}</span>
+            <span>${escHtml(opt)}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="qzLearnFb" style="margin-top:14px;"></div>
+    </div>
+  `;
+}
+
+function answerLearn(optIdx) {
+  if (qzState.learnAnswered) return;
+  qzState.learnAnswered = true;
+  const cur = qzState.learnQueue[0];
+  const chosen = qzState.learnOpts[optIdx];
+  const ok = chosen === cur.meaning;
+
+  const btns = document.querySelectorAll('#qzLearnOpts .opt-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (qzState.learnOpts[i] === cur.meaning) b.classList.add('opt-correct');
+    else if (i === optIdx) b.classList.add('opt-wrong');
+  });
+
+  const st = getQzStore();
+  if (ok) {
+    st.mastered[cur.id] = 1;
+    saveQzStore(st);
+    qzState.learnQueue.shift();
+    qzState.learnDone++;
+    qzState.learnStreak++;
+    updateQzDeckStats();
+  } else {
+    qzState.learnStreak = 0;
+    // Re-queue wrong word 3 positions later (Quizlet Learn mastery loop!)
+    const missed = qzState.learnQueue.shift();
+    const insertAt = Math.min(qzState.learnQueue.length, 3);
+    qzState.learnQueue.splice(insertAt, 0, missed);
+  }
+
+  document.getElementById('qzLearnFb').innerHTML = `
+    <div class="exp-box ${ok ? 'ok' : 'wrong'}" style="margin-top:0;">
+      <strong>${ok ? '✅ Chính xác!' : '❌ Chưa đúng — Sẽ hỏi lại từ này sau 3 câu!'}</strong><br/>
+      ${escHtml(cur.kanji || cur.kana)}${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}: <strong>${escHtml(cur.meaning)}</strong>
+      ${cur.exJa ? `<div style="margin-top:5px;font-family:'Noto Sans JP',sans-serif;">${renderRuby(cur.exJaRuby || cur.exJa, false)}${cur.exVi ? ` — ${escHtml(cur.exVi)}` : ''}</div>` : ''}
+    </div>
+    <div style="text-align:right;margin-top:12px;">
+      <button type="button" class="btn btn-primary" onclick="nextLearnQuestion()">Câu tiếp theo →</button>
+    </div>
+  `;
+}
+
+function nextLearnQuestion() {
+  prepareLearnQuestion();
+  renderLearnView();
+}
+
+// --- MODE 3: MATCH (QUIZLET TIMED MATCHING GAME) ---
+function stopMatchTimer() {
+  if (qzState.matchTimer) clearInterval(qzState.matchTimer);
+  qzState.matchTimer = null;
+}
+
+function startMatchRound(cards) {
+  stopMatchTimer();
+  const picked = qzShuffle(cards).slice(0, Math.min(6, cards.length));
+  const tiles = [];
+  picked.forEach((c, idx) => {
+    const jpTxt = c.kanji ? renderRuby(c.kanjiRuby || c.kanji, false) : escHtml(c.kana);
+    tiles.push({ tid: `j_${idx}`, pairId: c.id, kind: 'jp', html: jpTxt, speak: c.kanji || c.kana, matched: false });
+    tiles.push({ tid: `v_${idx}`, pairId: c.id, kind: 'vi', html: escHtml(c.meaning), matched: false });
+  });
+  qzState.matchTiles = qzShuffle(tiles);
+  qzState.matchSelected = null;
+  qzState.matchMatchedCount = 0;
+  qzState.matchStartMs = Date.now();
+  qzState.matchElapsed = 0;
+  renderMatchView();
+  qzState.matchTimer = setInterval(() => {
+    qzState.matchElapsed = (Date.now() - qzState.matchStartMs) / 1000;
+    const el = document.getElementById('qzMatchClock');
+    if (el) el.textContent = qzState.matchElapsed.toFixed(1) + 's';
+  }, 100);
+}
+
+function renderMatchView() {
+  const ws = document.getElementById('qzWorkspace');
+  const totalPairs = qzState.matchTiles.length / 2;
+  const bestKey = `${qzState.level}_${qzState.from}_${qzState.to}`;
+  const st = getQzStore();
+  const best = st.matchBest[bestKey];
+
+  if (qzState.matchMatchedCount >= totalPairs && totalPairs > 0) {
+    stopMatchTimer();
+    const finalSec = Number(qzState.matchElapsed.toFixed(1));
+    const isNewBest = !best || finalSec < best;
+    if (isNewBest) {
+      st.matchBest[bestKey] = finalSec;
+      saveQzStore(st);
+    }
+    ws.innerHTML = `
+      <div class="qz-done-card">
+        <div style="font-size:2.5rem;margin-bottom:6px;">⚡</div>
+        <h3 style="margin:0 0 6px;">Hoàn thành trong ${finalSec} giây!</h3>
+        <p style="margin:0 0 18px;color:var(--muted);">${isNewBest ? '🏆 Kỷ lục mới của bạn ở phạm vi này!' : `🏆 Kỷ lục nhanh nhất: ${best} giây`}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">⚡ Chơi ván mới</button>
+          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">🃏 Về thẻ ghi nhớ</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  ws.innerHTML = `
+    <div class="qz-match-head">
+      <span style="font-weight:800;font-size:0.95rem;">⏱ <span id="qzMatchClock">${qzState.matchElapsed.toFixed(1)}s</span></span>
+      <span style="font-size:0.84rem;color:var(--muted);font-weight:700;">Đã ghép: ${qzState.matchMatchedCount} / ${totalPairs}${best ? ` · 🏆 Kỷ lục: ${best}s` : ''}</span>
+      <button type="button" class="btn btn-sm" onclick="startQzModeSession()">🔀 Ván mới</button>
+    </div>
+    <div class="qz-match-grid">
+      ${qzState.matchTiles.map((t, i) => `
+        <button type="button" id="mt-${i}" class="match-tile ${t.kind === 'jp' ? 'is-jp' : ''} ${t.matched ? 'matched' : ''} ${qzState.matchSelected === i ? 'selected' : ''}" onclick="clickMatchTile(${i})">
+          ${t.html}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function clickMatchTile(idx) {
+  const tile = qzState.matchTiles[idx];
+  if (!tile || tile.matched) return;
+  if (tile.kind === 'jp') speakJa(tile.speak);
+
+  if (qzState.matchSelected === null) {
+    qzState.matchSelected = idx;
+    const el = document.getElementById('mt-' + idx);
+    if (el) el.classList.add('selected');
+    return;
+  }
+  if (qzState.matchSelected === idx) {
+    qzState.matchSelected = null;
+    const el = document.getElementById('mt-' + idx);
+    if (el) el.classList.remove('selected');
+    return;
+  }
+
+  const prevIdx = qzState.matchSelected;
+  const prev = qzState.matchTiles[prevIdx];
+  qzState.matchSelected = null;
+
+  const elA = document.getElementById('mt-' + prevIdx);
+  const elB = document.getElementById('mt-' + idx);
+
+  if (prev.pairId === tile.pairId && prev.kind !== tile.kind) {
+    prev.matched = true;
+    tile.matched = true;
+    qzState.matchMatchedCount++;
+    if (elA) { elA.classList.remove('selected'); elA.classList.add('matched'); }
+    if (elB) { elB.classList.remove('selected'); elB.classList.add('matched'); }
+    if (qzState.matchMatchedCount >= qzState.matchTiles.length / 2) {
+      setTimeout(renderMatchView, 220);
+    }
+  } else {
+    if (elA) { elA.classList.remove('selected'); elA.classList.add('wrong-shake'); }
+    if (elB) { elB.classList.add('wrong-shake'); }
+    setTimeout(() => {
+      if (elA) elA.classList.remove('wrong-shake');
+      if (elB) elB.classList.remove('wrong-shake');
+    }, 360);
+  }
+}
+
+// --- MODE 4: WRITE (TYPING DRILL) ---
+function renderWriteView() {
+  const ws = document.getElementById('qzWorkspace');
+  const total = qzState.writeQueue.length;
+  if (qzState.writeIdx >= total) {
+    const pct = Math.round((qzState.writeCorrect / Math.max(1, total)) * 100);
+    ws.innerHTML = `
+      <div class="qz-done-card">
+        <div style="font-size:2.4rem;margin-bottom:6px;">⌨</div>
+        <h3 style="margin:0 0 6px;">Hoàn thành bài kiểm tra gõ từ!</h3>
+        <p style="margin:0 0 18px;color:var(--muted);">Đúng <strong>${qzState.writeCorrect} / ${total}</strong> từ (${pct}%).</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">🔁 Luyện lại</button>
+          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">🃏 Về thẻ ghi nhớ</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const cur = qzState.writeQueue[qzState.writeIdx];
+  const hintKana = (cur.kana || '').split(/[\n,\/、\[\]]/)[0].trim();
+  const hintStr = qzState.writeHintLevel > 0 && hintKana
+    ? `Gợi ý: ${hintKana.slice(0, qzState.writeHintLevel)}${'・'.repeat(Math.max(0, hintKana.length - qzState.writeHintLevel))}`
+    : '';
+
+  ws.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.84rem;color:var(--muted);font-weight:700;">
+      <span>Câu ${qzState.writeIdx + 1} / ${total}</span>
+      <span>✓ Đúng: ${qzState.writeCorrect}</span>
+    </div>
+    <div class="qz-card-box">
+      <div class="fc-top">
+        <span class="lvl-pill lvl-${cur.level}">${cur.level}${cur.lesson ? ` · Bài ${cur.lesson}` : ''}</span>
+        ${cur.hv ? `<span class="hv-tag">Hán Việt: ${escHtml(cur.hv)}</span>` : ''}
+      </div>
+      <div class="qz-learn-prompt">
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:700;margin-bottom:6px;">GÕ TỪ TIẾNG NHẬT (HIRAGANA HOẶC KANJI)</div>
+        <div class="fc-main-vi">${escHtml(cur.meaning)}</div>
+        ${hintStr ? `<div style="margin-top:8px;color:var(--primary);font-weight:700;font-family:'Noto Sans JP',sans-serif;">${escHtml(hintStr)}</div>` : ''}
+      </div>
+      <form onsubmit="event.preventDefault();checkWriteAnswer();" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="qzWriteInput" class="qz-write-input" placeholder="Nhập Hiragana hoặc Kanji..." autocomplete="off" />
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;" id="qzWriteActions">
+          <button type="submit" class="btn btn-primary">✔ Kiểm tra</button>
+          <button type="button" class="btn" onclick="showWriteHint()">💡 Gợi ý chữ đầu</button>
+          <button type="button" class="btn" onclick="skipWriteQuestion()">Bỏ qua →</button>
+        </div>
+      </form>
+      <div id="qzWriteFb" style="margin-top:12px;"></div>
+    </div>
+  `;
+  setTimeout(() => { const inp = document.getElementById('qzWriteInput'); if (inp) inp.focus(); }, 40);
+}
+
+function showWriteHint() {
+  qzState.writeHintLevel++;
+  renderWriteView();
+}
+
+function checkWriteAnswer() {
+  if (qzState.writeChecked) { nextWriteQuestion(); return; }
+  const cur = qzState.writeQueue[qzState.writeIdx];
+  const inp = document.getElementById('qzWriteInput');
+  const raw = (inp ? inp.value : '').trim().replace(/\s+/g, '');
+  if (!raw) return;
+
+  const cleanList = (s) => String(s || '').split(/[\n,\/、・()（）\[\]]/).map(x => x.replace(/[～~\s]/g, '').trim()).filter(Boolean);
+  const accepted = new Set([...cleanList(cur.kana), ...cleanList(cur.kanji)]);
+  const ok = accepted.has(raw);
+
+  qzState.writeChecked = true;
+  if (inp) {
+    inp.classList.add(ok ? 'ok' : 'wrong');
+    inp.readOnly = true;
+  }
+  const st = getQzStore();
+  if (ok) {
+    qzState.writeCorrect++;
+    st.mastered[cur.id] = 1;
+    saveQzStore(st);
+    updateQzDeckStats();
+  }
+  speakJa(cur.kanji || cur.kana);
+
+  document.getElementById('qzWriteActions').innerHTML = `<button type="button" class="btn btn-primary" onclick="nextWriteQuestion()">Tiếp theo (Enter) →</button>`;
+  document.getElementById('qzWriteFb').innerHTML = `
+    <div class="exp-box ${ok ? 'ok' : 'wrong'}" style="margin-top:0;">
+      <strong>${ok ? '✅ Chính xác!' : '❌ Chưa khớp'}</strong> — Đáp án: <strong>${escHtml(cur.kanji || cur.kana)}</strong>${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}
+    </div>
+  `;
+}
+
+function skipWriteQuestion() {
+  if (qzState.writeChecked) { nextWriteQuestion(); return; }
+  const cur = qzState.writeQueue[qzState.writeIdx];
+  qzState.writeChecked = true;
+  document.getElementById('qzWriteActions').innerHTML = `<button type="button" class="btn btn-primary" onclick="nextWriteQuestion()">Tiếp theo →</button>`;
+  document.getElementById('qzWriteFb').innerHTML = `
+    <div class="exp-box wrong" style="margin-top:0;">
+      Đáp án đúng: <strong>${escHtml(cur.kanji || cur.kana)}</strong>${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}
+    </div>
+  `;
+}
+
+function nextWriteQuestion() {
+  qzState.writeIdx++;
+  qzState.writeChecked = false;
+  qzState.writeHintLevel = 0;
+  renderWriteView();
+}
+
+// Keyboard shortcuts for Flashcards mode (Space = flip, ArrowLeft = still learning, ArrowRight = known, S = star)
+window.addEventListener('keydown', (e) => {
+  if (currentExam || activeHomeTab !== 'flash' || qzState.mode !== 'cards') return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); rateFlashcard(true); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); rateFlashcard(false); }
+  else if (e.key === 's' || e.key === 'S') {
+    const c = qzState.cardsQueue[qzState.cardIdx];
+    if (c) toggleQzStar(c.id);
+  }
+});
+
+// Handle manifest app shortcuts (?tab=study / ?tab=random / ?tab=preset / ?tab=flash) after all modules initialized
+(function applyInitialUrlTab() {
+  const urlTab = new URLSearchParams(window.location.search).get('tab');
+  if (urlTab && ['preset', 'random', 'study', 'flash'].includes(urlTab)) {
+    switchHomeTab(urlTab);
+  }
 })();
 </script>
 </body>
