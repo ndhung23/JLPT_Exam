@@ -124,6 +124,12 @@ ruby rt {
   user-select: none;
 }
 body.hide-furi ruby rt { display: none; }
+.q-meta-prefix {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9em;
+}
+body.hide-q-prefix .q-meta-prefix { display: none; }
 button, select, input { font-family: inherit; }
 button:focus-visible, select:focus-visible, input:focus-visible {
   outline: 2px solid var(--primary);
@@ -2503,6 +2509,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       <div class="quick-toggle-group">
         <button type="button" id="qtFuri" class="quick-toggle" onclick="toggleSetting('showFurigana')">あ Furigana: Tắt</button>
         <button type="button" id="qtInstant" class="quick-toggle" onclick="toggleSetting('instantFeedback')">⚡ Chấm ngay: Tắt</button>
+        <button type="button" id="qtMeta" class="quick-toggle" onclick="toggleSetting('showQuestionMeta')">🏷 Nhãn câu: Bật</button>
       </div>
     </div>
     <div class="sec-tabs" id="sectionTabs"></div>
@@ -2625,6 +2632,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
         </div>
         <label class="switch">
           <input type="checkbox" id="setInstantFeedback" onchange="setSetting('instantFeedback', this.checked)" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Hiện nhãn bài &amp; gợi ý đầu câu ([N4 · Bài XX] Điền từ...)</strong>
+          <span>Bật để xem cấp độ, số bài và dòng hướng dẫn đầu mỗi câu hỏi ngẫu nhiên. Tắt để chỉ hiện câu tiếng Nhật gọn gàng.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setShowQMeta" onchange="setSetting('showQuestionMeta', this.checked)" />
           <span class="switch-slider"></span>
         </label>
       </div>
@@ -2779,12 +2797,13 @@ function toggleTheme() {
   setTheme(cur);
 }
 
-// ===== USER SETTINGS (FURIGANA & INSTANT FEEDBACK) =====
-let userSettings = { showFurigana: true, instantFeedback: false };
+// ===== USER SETTINGS (FURIGANA, INSTANT FEEDBACK & QUESTION META) =====
+let userSettings = { showFurigana: true, instantFeedback: false, showQuestionMeta: true };
 try {
   const raw = JSON.parse(localStorage.getItem('jlpt_settings') || '{}');
   if (typeof raw.showFurigana === 'boolean') userSettings.showFurigana = raw.showFurigana;
   if (typeof raw.instantFeedback === 'boolean') userSettings.instantFeedback = raw.instantFeedback;
+  if (typeof raw.showQuestionMeta === 'boolean') userSettings.showQuestionMeta = raw.showQuestionMeta;
 } catch {}
 
 function saveUserSettings() {
@@ -2793,6 +2812,7 @@ function saveUserSettings() {
 
 function applySettings() {
   document.body.classList.toggle('hide-furi', !userSettings.showFurigana);
+  document.body.classList.toggle('hide-q-prefix', !userSettings.showQuestionMeta);
   syncSettingsUI();
 }
 
@@ -2801,6 +2821,8 @@ function syncSettingsUI() {
   if (furiChk) furiChk.checked = !!userSettings.showFurigana;
   const instChk = document.getElementById('setInstantFeedback');
   if (instChk) instChk.checked = !!userSettings.instantFeedback;
+  const metaChk = document.getElementById('setShowQMeta');
+  if (metaChk) metaChk.checked = !!userSettings.showQuestionMeta;
 
   const qtFuri = document.getElementById('qtFuri');
   if (qtFuri) {
@@ -2811,6 +2833,11 @@ function syncSettingsUI() {
   if (qtInstant) {
     qtInstant.classList.toggle('on', !!userSettings.instantFeedback);
     qtInstant.textContent = userSettings.instantFeedback ? '⚡ Chấm ngay: Bật' : '⚡ Chấm ngay: Tắt';
+  }
+  const qtMeta = document.getElementById('qtMeta');
+  if (qtMeta) {
+    qtMeta.classList.toggle('on', !!userSettings.showQuestionMeta);
+    qtMeta.textContent = userSettings.showQuestionMeta ? '🏷 Nhãn câu: Bật' : '🏷 Nhãn câu: Ẩn';
   }
 
   const fChips = document.getElementById('setFontChips');
@@ -4027,7 +4054,7 @@ function renderQuestions() {
         html.push(`
           <div class="q-card ${cardCls}" id="q-${q.number}">
             <div class="q-head">
-              <div class="q-prompt"><span class="q-num-tag">Câu ${q.number}</span>${safeKeepU(q.prompt)}</div>
+              <div class="q-prompt"><span class="q-num-tag">Câu ${q.number}</span>${q.meta_prefix ? `<span class="q-meta-prefix">${escHtml(q.meta_prefix)}</span>` : ''}${safeKeepU(q.prompt)}</div>
               <div class="q-actions">
                 ${!q.audio ? `<button type="button" class="icon-btn" title="Nghe phát âm tiếng Nhật" onclick="speakJa(${JSON.stringify(q.prompt).replace(/"/g, '&quot;')})">🔊</button>` : ''}
                 <button type="button" id="flag-btn-${q.number}" class="icon-btn ${flags[q.number] ? 'flagged' : ''}" title="Đánh dấu xem lại" onclick="toggleFlag(${q.number})">🚩</button>

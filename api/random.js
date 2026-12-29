@@ -1,4 +1,4 @@
-const { loadStore } = require('./_lib/store');
+const { loadStore, annotatePlainWithRuby } = require('./_lib/store');
 const { checkRateLimit, encryptToken, sendJson, readJsonBody } = require('./_lib/security');
 
 function shuffle(arr) {
@@ -46,7 +46,8 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'grammar',
         number: num,
-        prompt: `[${tag}] Mẫu ngữ pháp <u>${g[1]}</u> có nghĩa nào đúng nhất?${g[3] ? ' (' + g[3] + ')' : ''}`,
+        meta_prefix: `[${tag}] `,
+        prompt: `Mẫu ngữ pháp <u>${g[1]}</u> có nghĩa nào đúng nhất?${g[3] ? ' (' + annotatePlainWithRuby(g[3]) + ')' : ''}`,
         options: opts,
         answer_index: opts.indexOf(g[2]),
         explanation_vi: `${g[1]} (${tag}): ${g[2]}.${g[4] ? ' Ví dụ: ' + g[4] + (g[5] ? ' — ' + g[5] : '') : ''}`,
@@ -69,7 +70,8 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${tag}] Cách đọc Hiragana đúng của <u>${kanji}</u> là gì?`,
+        meta_prefix: `[${tag}] `,
+        prompt: `Cách đọc Hiragana đúng của <u>${kanji}</u> là gì?`,
         options: opts,
         answer_index: opts.indexOf(kana),
         explanation_vi: `${kanji}（${kana}${hv ? ' - ' + hv : ''}）: ${meaning}.${exJa ? ' Ví dụ: ' + exJa + (exVi ? ' — ' + exVi : '') : ''}`,
@@ -84,7 +86,8 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${tag}] Chữ Hán đúng cho <u>${kana}</u> (${meaning}) là gì?`,
+        meta_prefix: `[${tag}] `,
+        prompt: `Chữ Hán đúng cho <u>${kana}</u> (${meaning}) là gì?`,
         options: opts,
         answer_index: opts.indexOf(kanji),
         explanation_vi: `${kanji}（${kana}${hv ? ' - ' + hv : ''}）: ${meaning}.`,
@@ -99,7 +102,8 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${tag}] Nghĩa đúng của từ <u>${disp}</u> là gì?`,
+        meta_prefix: `[${tag}] `,
+        prompt: `Nghĩa đúng của từ <u>${disp}</u> là gì?`,
         options: opts,
         answer_index: opts.indexOf(meaning),
         explanation_vi: `${disp}${hv ? ' [' + hv + ']' : ''}: ${meaning}.${exJa ? ' Ví dụ: ' + exJa + (exVi ? ' — ' + exVi : '') : ''}`,
@@ -114,7 +118,8 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${tag}] Từ tiếng Nhật nào có nghĩa là: “<u>${meaning}</u>”?`,
+        meta_prefix: `[${tag}] `,
+        prompt: `Từ tiếng Nhật nào có nghĩa là: “<u>${meaning}</u>”?`,
         options: opts,
         answer_index: opts.indexOf(disp),
         explanation_vi: `${disp}${hv ? ' [' + hv + ']' : ''} = ${meaning}.${exJa ? ' Ví dụ: ' + exJa : ''}`,
@@ -131,8 +136,9 @@ function buildQuestion(num, mode, vPool, gPool, vDistPool, gDistPool, usedKeys, 
       return {
         sectionId: 'vocab',
         number: num,
-        prompt: `[${tag}] Điền từ thích hợp: ${masked}`,
-        options: opts,
+        meta_prefix: `[${tag}] Điền từ thích hợp: `,
+        prompt: annotatePlainWithRuby(masked),
+        options: opts.map((o) => annotatePlainWithRuby(o)),
         answer_index: opts.indexOf(target),
         explanation_vi: `Đáp án: ${target}（${kana}${hv ? ' - ' + hv : ''} = ${meaning}）. Câu đầy đủ: ${exJa}${exVi ? ' — ' + exVi : ''}`,
       };
@@ -218,6 +224,7 @@ module.exports = async (req, res) => {
       });
       clientQs.push({
         number: num,
+        meta_prefix: q.meta_prefix || undefined,
         prompt: q.prompt,
         options: q.options,
       });
