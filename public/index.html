@@ -102,12 +102,57 @@ html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   font-family: "Plus Jakarta Sans", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 420px at 50% -80px, rgba(13, 148, 136, 0.085), transparent 72%),
+    radial-gradient(ellipse 60% 320px at 90% 0%, rgba(244, 63, 94, 0.045), transparent 65%);
+  background-attachment: fixed;
   color: var(--text);
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 90% 420px at 50% -80px, rgba(20, 184, 166, 0.12), transparent 72%),
+    radial-gradient(ellipse 60% 320px at 90% 0%, rgba(251, 113, 133, 0.06), transparent 65%);
+}
+
+/* Unified crisp Lucide SVG Icon styling */
+.ico {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ico-fill { fill: currentColor; stroke: currentColor; }
+.ico-lg { width: 1.25em; height: 1.25em; }
+.ico-xl { width: 2.6rem; height: 2.6rem; stroke-width: 1.75; }
+.ico-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin: 0 auto 12px;
+}
+.ico-badge.ok { background: var(--ok-bg); color: var(--ok); }
+.ico-badge.warn { background: var(--warn-bg); color: var(--warn); }
+
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.panel:not(.hidden) { animation: panelFadeIn 0.22s ease; }
 .q-prompt, .passage-box, .opt-btn, .exp-box, .script-box, .vocab-card, .grammar-card {
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -330,22 +375,24 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 55%, #10b981 100%);
+  background:
+    radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 12% 100%, rgba(52, 211, 153, 0.26) 0%, transparent 50%),
+    linear-gradient(132deg, #072d30 0%, #0d6e68 54%, #0f9d87 100%);
   color: #ffffff;
-  border-radius: 20px;
-  padding: 28px 30px;
+  border-radius: 22px;
+  padding: 28px 32px;
   margin-bottom: 22px;
-  box-shadow: 0 10px 30px rgba(15, 118, 110, 0.22);
+  box-shadow: 0 14px 36px rgba(13, 110, 104, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .hero::before {
   content: "";
   position: absolute;
-  top: -70px;
-  right: -50px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 113, 133, 0.42) 0%, rgba(251, 113, 133, 0) 70%);
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.4), transparent 75%);
+  -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.4), transparent 75%);
   pointer-events: none;
 }
 .hero::after {
@@ -450,9 +497,12 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: var(--shadow);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+[data-theme="dark"] .panel {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
 }
 .level-tabs {
   display: grid;
@@ -554,12 +604,12 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .exam-item {
   border: 1.5px solid var(--border);
   background: var(--surface);
-  border-radius: 14px;
+  border-radius: 15px;
   padding: 15px 16px;
   cursor: pointer;
   text-align: left;
   color: var(--text);
-  transition: all 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -567,8 +617,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 .exam-item:hover:not(:disabled) {
   border-color: var(--primary);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  transform: translateY(-2.5px);
 }
 .exam-item:disabled { opacity: 0.65; cursor: wait; }
 .exam-item.is-passed { border-color: var(--ok-border); }
@@ -2659,14 +2709,14 @@ button:focus-visible, select:focus-visible, input:focus-visible {
         <button type="button" onclick="adjustFont(0)" aria-label="Cỡ chữ mặc định">A</button>
         <button type="button" onclick="adjustFont(1)" aria-label="Tăng cỡ chữ">A+</button>
       </div>
-      <span id="timerPill" class="timer-pill hidden">⏱ <span id="timerText">00:00</span></span>
-      <button id="pauseBtn" class="btn btn-sm hidden" onclick="togglePause()">⏸ Tạm dừng</button>
-      <button id="submitTopBtn" class="btn btn-primary btn-sm hidden" onclick="requestSubmitExam()">✔ Nộp bài</button>
-      <button id="homeBtn" class="btn btn-sm hidden" onclick="requestGoHome()">🏠 Trang chủ</button>
-      <span id="offlinePill" class="offline-pill hidden">📡 Ngoại tuyến</span>
-      <button id="installAppBtn" class="btn btn-soft btn-sm hidden" onclick="triggerInstallApp()" title="Cài JLPT Exam lên màn hình chính như app điện thoại">📲 Cài App</button>
-      <button id="settingsBtn" class="btn btn-sm" onclick="openSettings()" title="Cài đặt Furigana, chế độ chấm tức thì & hiển thị" aria-label="Cài đặt">⚙ Cài đặt</button>
-      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" aria-label="Đổi giao diện Sáng/Tối">🌙 Tối</button>
+      <span id="timerPill" class="timer-pill hidden"><i data-ico="clock"></i> <span id="timerText">00:00</span></span>
+      <button id="pauseBtn" class="btn btn-sm hidden" onclick="togglePause()"><i data-ico="pause"></i> Tạm dừng</button>
+      <button id="submitTopBtn" class="btn btn-primary btn-sm hidden" onclick="requestSubmitExam()"><i data-ico="check"></i> Nộp bài</button>
+      <button id="homeBtn" class="btn btn-sm hidden" onclick="requestGoHome()"><i data-ico="home"></i> Trang chủ</button>
+      <span id="offlinePill" class="offline-pill hidden"><i data-ico="wifi-off"></i> Ngoại tuyến</span>
+      <button id="installAppBtn" class="btn btn-soft btn-sm hidden" onclick="triggerInstallApp()" title="Cài JLPT Exam lên màn hình chính như app điện thoại"><i data-ico="smartphone"></i> Cài App</button>
+      <button id="settingsBtn" class="btn btn-sm" onclick="openSettings()" title="Cài đặt Furigana, chế độ chấm tức thì & hiển thị" aria-label="Cài đặt"><i data-ico="settings"></i> Cài đặt</button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" aria-label="Đổi giao diện Sáng/Tối"><i data-ico="moon"></i> Tối</button>
     </div>
   </header>
   <div id="topProgressWrap" class="top-progress hidden">
@@ -2697,10 +2747,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
     <div class="mode-bar">
       <div class="segmented" role="tablist">
-        <button id="tabPreset" class="seg-btn active" role="tab" onclick="switchHomeTab('preset')">📝 Bộ đề chuẩn JLPT</button>
-        <button id="tabRandom" class="seg-btn" role="tab" onclick="switchHomeTab('random')">🎲 Sinh đề ngẫu nhiên</button>
-        <button id="tabFlash" class="seg-btn" role="tab" onclick="switchHomeTab('flash')">🃏 Học từ vựng</button>
-        <button id="tabStudy" class="seg-btn" role="tab" onclick="switchHomeTab('study')">📚 Tài liệu</button>
+        <button id="tabPreset" class="seg-btn active" role="tab" onclick="switchHomeTab('preset')"><i data-ico="file-text"></i> Bộ đề JLPT</button>
+        <button id="tabRandom" class="seg-btn" role="tab" onclick="switchHomeTab('random')"><i data-ico="shuffle"></i> Đề ngẫu nhiên</button>
+        <button id="tabFlash" class="seg-btn" role="tab" onclick="switchHomeTab('flash')"><i data-ico="layers"></i> Học từ vựng</button>
+        <button id="tabStudy" class="seg-btn" role="tab" onclick="switchHomeTab('study')"><i data-ico="book-open"></i> Tài liệu</button>
       </div>
       <div id="overallProgressBadge" style="font-size:0.86rem;color:var(--muted);font-weight:600;"></div>
     </div>
@@ -2781,7 +2831,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
       <div class="gen-footer">
         <div id="genSummaryText" style="font-size:0.9rem;color:var(--muted);font-weight:600;"></div>
-        <button id="btnStartRand" class="btn btn-primary btn-lg" onclick="startRandomExam()">🎲 Bắt đầu luyện đề ngẫu nhiên</button>
+        <button id="btnStartRand" class="btn btn-primary btn-lg" onclick="startRandomExam()"><i data-ico="shuffle"></i> Bắt đầu luyện đề ngẫu nhiên</button>
       </div>
     </div>
 
@@ -2789,24 +2839,24 @@ button:focus-visible, select:focus-visible, input:focus-visible {
     <div id="studyPanel" class="panel hidden">
       <div class="study-subtabs" role="tablist">
         <button type="button" id="st-vocab" class="study-subtab active" onclick="switchStudyType('vocab')">
-          📚 Từ vựng <span id="cnt-vocab" class="sub-cnt">...</span>
+          <i data-ico="book-open"></i> Từ vựng <span id="cnt-vocab" class="sub-cnt">...</span>
         </button>
         <button type="button" id="st-grammar" class="study-subtab" onclick="switchStudyType('grammar')">
-          📘 Ngữ pháp <span id="cnt-grammar" class="sub-cnt">...</span>
+          <i data-ico="book"></i> Ngữ pháp <span id="cnt-grammar" class="sub-cnt">...</span>
         </button>
         <button type="button" id="st-kanji" class="study-subtab" onclick="switchStudyType('kanji')">
-          漢 Hán tự <span id="cnt-kanji" class="sub-cnt">...</span>
+          <i data-ico="languages"></i> Hán tự <span id="cnt-kanji" class="sub-cnt">...</span>
         </button>
       </div>
 
       <div class="study-toolbar">
         <div class="study-toolbar-row">
           <div class="study-lvl-pills" id="studyLevelPills"></div>
-          <button type="button" id="studyBlurBtn" class="btn btn-sm" onclick="toggleStudyBlur()">🙈 Ẩn nghĩa (Tự ôn)</button>
+          <button type="button" id="studyBlurBtn" class="btn btn-sm" onclick="toggleStudyBlur()"><i data-ico="eye-off"></i> Ẩn nghĩa (Tự ôn)</button>
         </div>
         <div class="study-toolbar-row">
           <div class="search-wrap">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon"><i data-ico="search"></i></span>
             <input type="text" id="studySearchInput" class="search-input" placeholder="Tìm Kanji, Hiragana, Hán Việt hoặc nghĩa tiếng Việt..." autocomplete="off" />
             <button type="button" id="studySearchClear" class="search-clear hidden" onclick="clearStudySearch()" aria-label="Xóa từ khóa">✕</button>
           </div>
@@ -2815,7 +2865,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
       <div class="study-meta-bar">
         <span id="studyCountInfo">Đang tải tài liệu...</span>
-        <span id="studyTip" style="font-size:0.8rem;">💡 Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra chi tiết Hán tự &amp; từ ghép.</span>
+        <span id="studyTip" style="font-size:0.8rem;"><i data-ico="sparkles"></i> Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra chi tiết Hán tự &amp; từ ghép.</span>
       </div>
 
       <div id="studyContent"></div>
@@ -2836,7 +2886,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
           <div class="study-lvl-pills" id="qzFilterPills">
             <button type="button" class="study-lvl-btn active" data-f="all" onclick="setQzFilter('all')">Tất cả thẻ</button>
             <button type="button" class="study-lvl-btn" data-f="unlearned" onclick="setQzFilter('unlearned')">Chưa thuộc</button>
-            <button type="button" class="study-lvl-btn" data-f="starred" onclick="setQzFilter('starred')">★ Đánh sao</button>
+            <button type="button" class="study-lvl-btn" data-f="starred" onclick="setQzFilter('starred')"><i data-ico="star"></i> Đánh sao</button>
           </div>
         </div>
         <div class="qz-setup-row">
@@ -2851,15 +2901,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
       </div>
 
       <div class="qz-modes" role="tablist">
-        <button type="button" id="qzm-cards" class="qz-mode-btn active" onclick="setQzMode('cards')">🃏 Thẻ ghi nhớ</button>
-        <button type="button" id="qzm-learn" class="qz-mode-btn" onclick="setQzMode('learn')">🎯 Học trắc nghiệm</button>
-        <button type="button" id="qzm-match" class="qz-mode-btn" onclick="setQzMode('match')">🧩 Ghép thẻ</button>
-        <button type="button" id="qzm-write" class="qz-mode-btn" onclick="setQzMode('write')">⌨ Gõ kiểm tra</button>
+        <button type="button" id="qzm-cards" class="qz-mode-btn active" onclick="setQzMode('cards')"><i data-ico="layers"></i> Thẻ ghi nhớ</button>
+        <button type="button" id="qzm-learn" class="qz-mode-btn" onclick="setQzMode('learn')"><i data-ico="target"></i> Trắc nghiệm</button>
+        <button type="button" id="qzm-match" class="qz-mode-btn" onclick="setQzMode('match')"><i data-ico="grid"></i> Ghép thẻ</button>
+        <button type="button" id="qzm-write" class="qz-mode-btn" onclick="setQzMode('write')"><i data-ico="keyboard"></i> Gõ kiểm tra</button>
       </div>
 
       <div class="qz-deck-stats">
         <span id="qzStatsText">Đang tải bộ thẻ từ vựng...</span>
-        <button type="button" id="qzResetProgBtn" class="btn btn-sm" onclick="resetQzDeckMastery()">↺ Đặt lại tiến độ bộ này</button>
+        <button type="button" id="qzResetProgBtn" class="btn btn-sm" onclick="resetQzDeckMastery()"><i data-ico="rotate-ccw"></i> Đặt lại tiến độ</button>
       </div>
       <div class="progress-bar" style="margin-bottom:18px;"><div id="qzProgressFill" class="progress-bar-fill"></div></div>
 
@@ -2872,9 +2922,9 @@ button:focus-visible, select:focus-visible, input:focus-visible {
     <div id="resultBanner" class="result-banner hidden"></div>
     <div class="exam-quick-bar">
       <div class="quick-toggle-group">
-        <button type="button" id="qtFuri" class="quick-toggle" onclick="toggleSetting('showFurigana')">あ Furigana: Tắt</button>
-        <button type="button" id="qtInstant" class="quick-toggle" onclick="toggleSetting('instantFeedback')">⚡ Chấm ngay: Tắt</button>
-        <button type="button" id="qtMeta" class="quick-toggle" onclick="toggleSetting('showQuestionMeta')">🏷 Nhãn câu: Bật</button>
+        <button type="button" id="qtFuri" class="quick-toggle" onclick="toggleSetting('showFurigana')"><i data-ico="languages"></i> Furigana: Tắt</button>
+        <button type="button" id="qtInstant" class="quick-toggle" onclick="toggleSetting('instantFeedback')"><i data-ico="zap"></i> Chấm ngay: Tắt</button>
+        <button type="button" id="qtMeta" class="quick-toggle" onclick="toggleSetting('showQuestionMeta')"><i data-ico="tag"></i> Nhãn câu: Bật</button>
       </div>
     </div>
     <div class="sec-tabs" id="sectionTabs"></div>
@@ -2906,8 +2956,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
         <div style="display:flex;flex-direction:column;gap:8px;">
           <button id="nextUnansweredBtn" class="btn btn-soft" onclick="jumpNextUnanswered()">Đi tới câu chưa làm →</button>
-          <button id="submitSideBtn" class="btn btn-primary" onclick="requestSubmitExam()">✔ Nộp bài &amp; Chấm điểm</button>
-          <button id="retryBtn" class="btn btn-primary hidden" onclick="retryCurrentExam()">↻ Làm lại / Sinh đề mới</button>
+          <button id="submitSideBtn" class="btn btn-primary" onclick="requestSubmitExam()"><i data-ico="check"></i> Nộp bài &amp; Chấm điểm</button>
+          <button id="retryBtn" class="btn btn-primary hidden" onclick="retryCurrentExam()"><i data-ico="rotate-ccw"></i> Làm lại / Sinh đề mới</button>
         </div>
       </aside>
     </div>
@@ -2917,11 +2967,11 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 <!-- Mobile Navigator Backdrop & FAB -->
 <div id="navBackdrop" class="nav-backdrop" onclick="closeNavDrawer()"></div>
 <button id="mobileNavFab" class="mobile-nav-fab" onclick="openNavDrawer()">
-  📋 <span id="fabProgressText">0 / 0</span>
+  <i data-ico="grid"></i> <span id="fabProgressText">0 / 0</span>
 </button>
 
 <!-- Scroll to top -->
-<button id="scrollTopBtn" class="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
+<button id="scrollTopBtn" class="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang" aria-label="Lên đầu trang"><i data-ico="arrow-up"></i></button>
 
 <!-- Pause Overlay -->
 <div id="pauseOverlay" class="overlay hidden">
@@ -2930,11 +2980,11 @@ button:focus-visible, select:focus-visible, input:focus-visible {
     <h3>Đang tạm dừng bài thi</h3>
     <p>Đồng hồ đã dừng lại. Hãy bấm tiếp tục khi bạn sẵn sàng quay lại làm bài.</p>
     <div class="modal-stats">
-      <span class="modal-stat" id="pauseTimeStat">⏱ 00:00</span>
+      <span class="modal-stat" id="pauseTimeStat">00:00</span>
       <span class="modal-stat" id="pauseProgStat">0 / 0 câu</span>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-primary btn-lg" onclick="togglePause()">▶ Tiếp tục làm bài</button>
+      <button class="btn btn-primary btn-lg" onclick="togglePause()"><i data-ico="play"></i> Tiếp tục làm bài</button>
     </div>
   </div>
 </div>
@@ -2975,7 +3025,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 <div id="settingsModal" class="overlay hidden" onclick="if(event.target===this)closeSettings()">
   <div class="settings-card">
     <div class="settings-head">
-      <h3>⚙ Cài đặt học &amp; thi</h3>
+      <h3><i data-ico="settings"></i> Cài đặt học &amp; thi</h3>
       <button type="button" class="btn btn-sm" onclick="closeSettings()" aria-label="Đóng">✕</button>
     </div>
     <div class="setting-list">
@@ -3030,8 +3080,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
           <strong>Giao diện hiển thị</strong>
         </div>
         <div class="setting-chips" id="setThemeChips">
-          <button type="button" class="choice-chip" data-theme-val="light" onclick="setTheme('light')">☀ Chế độ Sáng</button>
-          <button type="button" class="choice-chip" data-theme-val="dark" onclick="setTheme('dark')">🌙 Chế độ Tối</button>
+          <button type="button" class="choice-chip" data-theme-val="light" onclick="setTheme('light')"><i data-ico="sun"></i> Chế độ Sáng</button>
+          <button type="button" class="choice-chip" data-theme-val="dark" onclick="setTheme('dark')"><i data-ico="moon"></i> Chế độ Tối</button>
         </div>
       </div>
     </div>
@@ -3065,8 +3115,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
         </div>
         <div id="kdHv" style="font-size:1.25rem;font-weight:800;color:var(--coral-text);margin-bottom:6px;">NHẬT</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="kdSpeakBtn">🔊 Đọc chữ Hán</button>
-          <button type="button" class="btn btn-sm btn-soft" id="kdFilterVocabBtn">🔍 Lọc từ vựng chứa chữ này</button>
+          <button type="button" class="btn btn-sm" id="kdSpeakBtn"><i data-ico="volume"></i> Đọc chữ Hán</button>
+          <button type="button" class="btn btn-sm btn-soft" id="kdFilterVocabBtn"><i data-ico="search"></i> Lọc từ vựng chứa chữ này</button>
         </div>
       </div>
       <button type="button" class="btn btn-sm" onclick="closeKanjiModal()" aria-label="Đóng">✕</button>
@@ -3076,6 +3126,64 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 </div>
 
 <script>
+// ===== UNIFIED CRISP LUCIDE SVG ICON SYSTEM (100% offline, zero CDN dependency) =====
+const SVG_PATHS = {
+  'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  'shuffle': '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  'layers': '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>',
+  'book-open': '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  'book': '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  'languages': '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  'headphones': '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  'volume': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  'flag': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  'pause': '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  'x-circle': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'home': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'smartphone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  'eye': '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  'eye-off': '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  'grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'keyboard': '<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  'star': '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  'zap': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  'flame': '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  'trophy': '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  'tag': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  'wifi-off': '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  'alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  'award': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  'list': '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+  'swap': '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  'scroll': '<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  'sliders': '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+};
+function ico(name, extraCls = '') {
+  const p = SVG_PATHS[name] || '';
+  return `<svg class="ico ${extraCls}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+}
+function hydrateStaticIcons() {
+  for (const el of document.querySelectorAll('i[data-ico]')) {
+    el.outerHTML = ico(el.getAttribute('data-ico'), el.className || '');
+  }
+}
+
 const LEVEL_META = [
   { lvl: 'N5', name: 'Sơ cấp 1', desc: '55 câu/đề · Từ vựng & Kanji (27), Ngữ pháp ★ & đoạn văn (21), Đọc hiểu (7).', time: 65 },
   { lvl: 'N4', name: 'Sơ cấp 2', desc: '61 câu/đề · Từ vựng gồm 用法 (32), Ngữ pháp ★ & đoạn văn (21), Đọc hiểu (8).', time: 85 },
@@ -3147,14 +3255,14 @@ function setFontScaleIdx(idx) {
 function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('jlpt_theme', theme);
-  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀ Sáng' : '🌙 Tối';
+  document.getElementById('themeBtn').innerHTML = theme === 'dark' ? `${ico('sun')} Sáng` : `${ico('moon')} Tối`;
   syncSettingsUI();
 }
 
 (function initTheme() {
   const saved = localStorage.getItem('jlpt_theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀ Sáng' : '🌙 Tối';
+  document.getElementById('themeBtn').innerHTML = saved === 'dark' ? `${ico('sun')} Sáng` : `${ico('moon')} Tối`;
 })();
 
 function toggleTheme() {
@@ -3192,17 +3300,17 @@ function syncSettingsUI() {
   const qtFuri = document.getElementById('qtFuri');
   if (qtFuri) {
     qtFuri.classList.toggle('on', !!userSettings.showFurigana);
-    qtFuri.textContent = userSettings.showFurigana ? 'あ Furigana: Bật' : 'あ Furigana: Ẩn';
+    qtFuri.innerHTML = `${ico('languages')} Furigana: ${userSettings.showFurigana ? 'Bật' : 'Ẩn'}`;
   }
   const qtInstant = document.getElementById('qtInstant');
   if (qtInstant) {
     qtInstant.classList.toggle('on', !!userSettings.instantFeedback);
-    qtInstant.textContent = userSettings.instantFeedback ? '⚡ Chấm ngay: Bật' : '⚡ Chấm ngay: Tắt';
+    qtInstant.innerHTML = `${ico('zap')} Chấm ngay: ${userSettings.instantFeedback ? 'Bật' : 'Tắt'}`;
   }
   const qtMeta = document.getElementById('qtMeta');
   if (qtMeta) {
     qtMeta.classList.toggle('on', !!userSettings.showQuestionMeta);
-    qtMeta.textContent = userSettings.showQuestionMeta ? '🏷 Nhãn câu: Bật' : '🏷 Nhãn câu: Ẩn';
+    qtMeta.innerHTML = `${ico('tag')} Nhãn câu: ${userSettings.showQuestionMeta ? 'Bật' : 'Ẩn'}`;
   }
 
   const fChips = document.getElementById('setFontChips');
@@ -3223,7 +3331,8 @@ function syncSettingsUI() {
 function setSetting(key, val) {
   userSettings[key] = !!val;
   saveUserSettings();
-  applySettings();
+  hydrateStaticIcons();
+applySettings();
 }
 
 function toggleSetting(key) {
@@ -3239,6 +3348,7 @@ function closeSettings() {
   document.getElementById('settingsModal').classList.add('hidden');
 }
 
+hydrateStaticIcons();
 applySettings();
 
 // ===== SCROLL TOP, AUTO-HIDE MOBILE HEADER & KEYBOARD =====
@@ -3301,7 +3411,7 @@ window.addEventListener('keydown', (e) => {
 function showError(msg) {
   const box = document.getElementById('errorBox');
   if (!msg) { box.classList.add('hidden'); return; }
-  document.getElementById('errorText').textContent = '⚠ ' + msg;
+  document.getElementById('errorText').innerHTML = `${ico('alert')} ${escHtml(msg)}`;
   box.classList.remove('hidden');
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -3472,10 +3582,10 @@ function renderHomeExams() {
   document.getElementById('examSourceBar').innerHTML = `
     <div class="source-pills">
       <button type="button" class="source-pill ${activeExamSource === 'past' ? 'active' : ''}" onclick="selectExamSource('past')">
-        🏛 Đề thi thật 2010–2026 (${pastList.length})
+        ${ico('award')} Đề thi thật 2010–2026 (${pastList.length})
       </button>
       <button type="button" class="source-pill ${activeExamSource === 'preset' ? 'active' : ''}" onclick="selectExamSource('preset')">
-        📘 Bộ đề luyện tập giải thích Việt (${presetList.length})
+        ${ico('book')} Bộ đề luyện tập (${presetList.length})
       </button>
     </div>
     ${yearSelectHtml}
@@ -3496,11 +3606,11 @@ function renderHomeExams() {
       <div>
         <h2>
           <span class="lvl-pill lvl-${cfg.lvl}">${cfg.lvl}</span>
-          Đề thi thật JLPT ${cfg.lvl} (${yearRange}) — Full Từ vựng, Ngữ pháp, Đọc hiểu &amp; Nghe hiểu 🎧
+          Đề thi thật JLPT ${cfg.lvl} (${yearRange}) — Full Từ vựng, Ngữ pháp, Đọc hiểu &amp; Nghe hiểu ${ico('headphones')}
         </h2>
         <p>Đề thi chính thức các kỳ tháng 07 &amp; tháng 12 kèm <strong>file nghe audio bản chuẩn</strong>, hình minh họa và <strong>Script hội thoại</strong> mở tự động sau khi nộp bài.</p>
       </div>
-      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('past', '${cfg.lvl}', ${nextItem.index})">▶ Làm ngay ${escHtml(nextItem.short_label)}</button>` : ''}
+      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('past', '${cfg.lvl}', ${nextItem.index})">${ico('play')} Làm ngay ${escHtml(nextItem.short_label)}</button>` : ''}
     `;
   } else {
     const quickNum = nextItem ? String(nextItem.index + 1).padStart(2, '0') : '01';
@@ -3512,7 +3622,7 @@ function renderHomeExams() {
         </h2>
         <p>${cfg.desc} Thời gian: <strong>${cfg.time} phút</strong>.</p>
       </div>
-      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('preset', '${cfg.lvl}', ${nextItem.index})">▶ Làm tiếp Đề ${quickNum}</button>` : ''}
+      ${nextItem ? `<button class="btn btn-primary" onclick="startExam('preset', '${cfg.lvl}', ${nextItem.index})">${ico('play')} Làm tiếp Đề ${quickNum}</button>` : ''}
     `;
   }
 
@@ -3533,7 +3643,7 @@ function renderHomeExams() {
     let passCls = '';
     if (sc) {
       badgeHtml = sc.passed
-        ? `<span class="score-badge pass">✓ Đạt ${sc.pct}%</span>`
+        ? `<span class="score-badge pass">${ico('check')} Đạt ${sc.pct}%</span>`
         : `<span class="score-badge fail">${sc.pct}%</span>`;
       if (sc.passed) passCls = 'is-passed';
     }
@@ -3544,9 +3654,9 @@ function renderHomeExams() {
           ${badgeHtml}
         </div>
         <div class="exam-item-info" style="flex-wrap:wrap;gap:6px 10px;">
-          <span>📝 ${ex.question_count} câu</span>
-          <span>⏱ ${ex.time_limit_minutes} phút</span>
-          ${ex.has_listening ? `<span class="listen-tag">🎧 ${ex.listening_count} nghe</span>` : ''}
+          <span>${ico('file-text')} ${ex.question_count} câu</span>
+          <span>${ico('clock')} ${ex.time_limit_minutes} phút</span>
+          ${ex.has_listening ? `<span class="listen-tag">${ico('headphones')} ${ex.listening_count} nghe</span>` : ''}
         </div>
         <span class="exam-item-cta">${sc ? 'Làm lại đề này →' : 'Bắt đầu thi →'}</span>
       </button>
@@ -3699,10 +3809,10 @@ async function initHome() {
     metaData = await apiFetch('/api/meta');
     const st = metaData.stats || {};
     document.getElementById('bankStats').innerHTML = [
-      `<span class="stat-chip">📝 ${st.total_exams || 0} Đề (gồm ${st.past_exams_total || 0} đề thi thật)</span>`,
-      `<span class="stat-chip">📚 ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
-      `<span class="stat-chip">📘 ${(st.grammar_total || 0).toLocaleString('vi-VN')} mẫu ngữ pháp</span>`,
-      `<span class="stat-chip">漢 ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
+      `<span class="stat-chip">${ico('file-text')} ${st.total_exams || 0} Đề (${st.past_exams_total || 0} đề thi thật)</span>`,
+      `<span class="stat-chip">${ico('book-open')} ${(st.vocab_total || 0).toLocaleString('vi-VN')} từ vựng</span>`,
+      `<span class="stat-chip">${ico('book')} ${(st.grammar_total || 0).toLocaleString('vi-VN')} ngữ pháp</span>`,
+      `<span class="stat-chip">${ico('languages')} ${(st.kanji_total || 0).toLocaleString('vi-VN')} chữ Hán</span>`,
     ].join('');
     document.getElementById('cnt-vocab').textContent = (st.vocab_total || 0).toLocaleString('vi-VN');
     document.getElementById('cnt-grammar').textContent = (st.grammar_total || 0).toLocaleString('vi-VN');
@@ -3760,9 +3870,9 @@ function switchStudyType(type) {
   blurBtn.classList.toggle('hidden', type === 'kanji');
 
   const tipEl = document.getElementById('studyTip');
-  if (type === 'vocab') tipEl.textContent = '💡 Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra Hán tự & từ ghép.';
-  else if (type === 'grammar') tipEl.textContent = '💡 Mẹo: Bật "Ẩn nghĩa" rồi bấm vào từng mục để tự kiểm tra trí nhớ.';
-  else tipEl.textContent = '💡 Mẹo: Bấm vào bất kỳ ô chữ Hán nào để xem toàn bộ từ ghép chứa chữ đó.';
+  if (type === 'vocab') tipEl.innerHTML = `${ico('sparkles')} Mẹo: Bấm vào từng chữ Hán trong từ vựng để tra Hán tự &amp; từ ghép.`;
+  else if (type === 'grammar') tipEl.innerHTML = `${ico('sparkles')} Mẹo: Bật "Ẩn nghĩa" rồi bấm vào từng mục để tự kiểm tra trí nhớ.`;
+  else tipEl.innerHTML = `${ico('sparkles')} Mẹo: Bấm vào bất kỳ ô chữ Hán nào để xem toàn bộ từ ghép chứa chữ đó.`;
 
   renderStudyLevelPills();
   fetchStudyData();
@@ -3798,7 +3908,7 @@ function renderStudyLevelPills() {
 function toggleStudyBlur() {
   studyState.blur = !studyState.blur;
   const btn = document.getElementById('studyBlurBtn');
-  btn.textContent = studyState.blur ? '👁 Hiện nghĩa' : '🙈 Ẩn nghĩa (Tự ôn)';
+  btn.innerHTML = studyState.blur ? `${ico('eye')} Hiện nghĩa` : `${ico('eye-off')} Ẩn nghĩa (Tự ôn)`;
   btn.classList.toggle('btn-primary', studyState.blur);
   const content = document.getElementById('studyContent');
   content.classList.toggle('study-blur-on', studyState.blur);
@@ -3832,7 +3942,7 @@ async function fetchStudyData(scrollTop = false) {
   const myId = ++studyState.reqId;
   const content = document.getElementById('studyContent');
   const pager = document.getElementById('studyPager');
-  content.innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted);font-weight:600;">⏳ Đang tải dữ liệu...</div>';
+  content.innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted);font-weight:600;">Đang tải dữ liệu...</div>';
   pager.classList.add('hidden');
 
   try {
@@ -3854,7 +3964,7 @@ async function fetchStudyData(scrollTop = false) {
     }
   } catch (e) {
     if (myId !== studyState.reqId) return;
-    content.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">⚠ ${escHtml(e.message)}</div>`;
+    content.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">${ico('alert')} ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -3888,7 +3998,7 @@ function renderStudyResults(data) {
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
               <span class="lvl-pill lvl-${w.level}">${w.level}</span>
-              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="speakJa(${JSON.stringify(speakText).replace(/"/g, '&quot;')})">🔊</button>
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="speakJa(${JSON.stringify(speakText).replace(/"/g, '&quot;')})">${ico('volume')}</button>
             </div>
           </div>
           ${w.hv ? `<div><span class="hv-tag">${escHtml(w.hv)}</span></div>` : ''}
@@ -3897,7 +4007,7 @@ function renderStudyResults(data) {
             <div class="vocab-example">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
                 <div class="ex-ja">${renderRuby(w.exJaRuby || w.exJa, false)}</div>
-                <button type="button" class="icon-btn" style="padding:2px 6px;font-size:0.74rem;" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(w.exJa).replace(/"/g, '&quot;')})">🔊</button>
+                <button type="button" class="icon-btn" style="padding:2px 6px;font-size:0.74rem;" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(w.exJa).replace(/"/g, '&quot;')})">${ico('volume')}</button>
               </div>
               ${w.exVi ? `<div class="ex-vi blur-target" onclick="this.classList.toggle('revealed')">${escHtml(w.exVi)}</div>` : ''}
             </div>
@@ -3912,10 +4022,10 @@ function renderStudyResults(data) {
           <div class="grammar-pattern">${escHtml(g.pattern)}</div>
           <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
             <span class="lvl-pill lvl-${g.level}">${g.level}</span>
-            ${g.exJa ? `<button type="button" class="icon-btn" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(g.exJa).replace(/"/g, '&quot;')})">🔊</button>` : ''}
+            ${g.exJa ? `<button type="button" class="icon-btn" title="Nghe câu ví dụ" onclick="speakJa(${JSON.stringify(g.exJa).replace(/"/g, '&quot;')})">${ico('volume')}</button>` : ''}
           </div>
         </div>
-        ${g.formation ? `<div class="grammar-form">📐 ${renderRuby(g.formationRuby || g.formation, false)}</div>` : ''}
+        ${g.formation ? `<div class="grammar-form">${ico('sliders')} ${renderRuby(g.formationRuby || g.formation, false)}</div>` : ''}
         <div class="vocab-meaning blur-target" onclick="this.classList.toggle('revealed')">${escHtml(g.meaning)}</div>
         ${g.exJa ? `
           <div class="vocab-example">
@@ -3989,7 +4099,7 @@ async function openKanjiDetail(ch) {
   document.getElementById('kdGlyph').textContent = ch;
   document.getElementById('kdHv').textContent = 'Đang tải...';
   document.getElementById('kdWordCount').textContent = '';
-  listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">⏳ Đang tải danh sách từ ghép...</div>';
+  listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">Đang tải danh sách từ ghép...</div>';
   modal.classList.remove('hidden');
 
   try {
@@ -4027,7 +4137,7 @@ async function openKanjiDetail(ch) {
           </div>
           <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
             <span class="lvl-pill lvl-${w.level}">${w.level}</span>
-            <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(w.kanji || w.kana).replace(/"/g, '&quot;')})">🔊</button>
+            <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(w.kanji || w.kana).replace(/"/g, '&quot;')})">${ico('volume')}</button>
           </div>
         </div>
         <div class="vocab-meaning" style="font-size:0.9rem;">${escHtml(w.meaning)}</div>
@@ -4035,7 +4145,7 @@ async function openKanjiDetail(ch) {
       </div>
     `).join('');
   } catch (e) {
-    listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--err);">⚠ ${escHtml(e.message)}</div>`;
+    listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--err);">${ico('alert')} ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -4087,7 +4197,7 @@ async function startPresetExam(level, index) {
 
 async function startRandomExam() {
   const btn = document.getElementById('btnStartRand');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tạo đề...'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = `${ico('shuffle')} Đang tạo đề...`; }
   try {
     const payload = {
       level: genState.level,
@@ -4110,7 +4220,7 @@ async function startRandomExam() {
   } catch (e) {
     showError(e.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🎲 Bắt đầu luyện đề ngẫu nhiên'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = `${ico('shuffle')} Bắt đầu luyện đề ngẫu nhiên`; }
   }
 }
 
@@ -4223,7 +4333,7 @@ function startTimer(sec) {
   totalSeconds = sec;
   secondsLeft = sec;
   paused = false;
-  document.getElementById('pauseBtn').textContent = '⏸ Tạm dừng';
+  document.getElementById('pauseBtn').innerHTML = `${ico('pause')} Tạm dừng`;
   updateTimerUI();
   timerInterval = setInterval(() => {
     if (paused || submitted) return;
@@ -4239,10 +4349,10 @@ function stopTimer() { if (timerInterval) clearInterval(timerInterval); timerInt
 function togglePause() {
   if (submitted || !currentExam) return;
   paused = !paused;
-  document.getElementById('pauseBtn').textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+  document.getElementById('pauseBtn').innerHTML = paused ? `${ico('play')} Tiếp tục` : `${ico('pause')} Tạm dừng`;
   const ov = document.getElementById('pauseOverlay');
   if (paused) {
-    document.getElementById('pauseTimeStat').textContent = '⏱ Còn ' + document.getElementById('timerText').textContent;
+    document.getElementById('pauseTimeStat').innerHTML = `${ico('clock')} Còn ${document.getElementById('timerText').textContent}`;
     document.getElementById('pauseProgStat').textContent = `Đã làm ${Object.keys(answers).length} / ${flatQuestions.length} câu`;
     ov.classList.remove('hidden');
   } else {
@@ -4352,8 +4462,8 @@ function renderQuestions() {
         html.push(`
           <div class="passage-box">
             <div class="passage-head">
-              <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">📄 ĐOẠN VĂN</strong>
-              <button class="icon-btn" onclick="speakJa(${JSON.stringify(m.passage).replace(/"/g, '&quot;')})">🔊 Nghe đoạn</button>
+              <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">${ico('file-text')} ĐOẠN VĂN</strong>
+              <button class="icon-btn" onclick="speakJa(${JSON.stringify(m.passage).replace(/"/g, '&quot;')})">${ico('volume')} Nghe đoạn</button>
             </div>${renderRuby(m.passage, false)}
             ${submitted && pVi ? `<div class="passage-vi-box"><strong>Dịch tiếng Việt:</strong>\n${escHtml(pVi)}</div>` : ''}
           </div>
@@ -4378,8 +4488,8 @@ function renderQuestions() {
           html.push(`
             <div class="passage-box" id="pbox-${q.number}">
               <div class="passage-head">
-                <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">📄 ĐOẠN VĂN CÂU ${q.number}</strong>
-                <button class="icon-btn" onclick="speakJa(${JSON.stringify(q.passage).replace(/"/g, '&quot;')})">🔊 Nghe</button>
+                <strong style="font-size:0.8rem;color:var(--muted);letter-spacing:0.04em;">${ico('file-text')} ĐOẠN VĂN CÂU ${q.number}</strong>
+                <button class="icon-btn" onclick="speakJa(${JSON.stringify(q.passage).replace(/"/g, '&quot;')})">${ico('volume')} Nghe</button>
               </div>${renderRuby(q.passage, false)}
               ${isRevealed && qpVi ? `<div class="passage-vi-box"><strong>Dịch tiếng Việt:</strong>\n${escHtml(qpVi)}</div>` : ''}
             </div>
@@ -4404,7 +4514,7 @@ function renderQuestions() {
         const audioHtml = q.audio ? `
           <div class="audio-box">
             <div class="audio-box-head">
-              <span class="audio-box-label">🎧 Băng nghe câu ${q.number}</span>
+              <span class="audio-box-label">${ico('headphones')} Băng nghe câu ${q.number}</span>
               <div class="speed-pills">
                 <button type="button" class="speed-btn" onclick="setAudioSpeed(${q.number}, 0.85, this)">0.85x</button>
                 <button type="button" class="speed-btn active" onclick="setAudioSpeed(${q.number}, 1, this)">1.0x</button>
@@ -4428,8 +4538,8 @@ function renderQuestions() {
             <div class="q-head">
               <div class="q-prompt"><span class="q-num-tag">Câu ${q.number}</span>${q.meta_prefix ? `<span class="q-meta-prefix">${escHtml(q.meta_prefix)}</span>` : ''}${safeKeepU(q.prompt)}</div>
               <div class="q-actions">
-                ${!q.audio ? `<button type="button" class="icon-btn" title="Nghe phát âm tiếng Nhật" onclick="speakJa(${JSON.stringify(q.prompt).replace(/"/g, '&quot;')})">🔊</button>` : ''}
-                <button type="button" id="flag-btn-${q.number}" class="icon-btn ${flags[q.number] ? 'flagged' : ''}" title="Đánh dấu xem lại" onclick="toggleFlag(${q.number})">🚩</button>
+                ${!q.audio ? `<button type="button" class="icon-btn" title="Nghe phát âm tiếng Nhật" onclick="speakJa(${JSON.stringify(q.prompt).replace(/"/g, '&quot;')})">${ico('volume')}</button>` : ''}
+                <button type="button" id="flag-btn-${q.number}" class="icon-btn ${flags[q.number] ? 'flagged' : ''}" title="Đánh dấu xem lại" onclick="toggleFlag(${q.number})">${ico('flag')}</button>
               </div>
             </div>
             ${audioHtml}
@@ -4450,14 +4560,14 @@ function buildQuestionFeedbackHtml(q, d) {
   const scriptHtml = d.script_ja ? `
     <div class="script-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:'Plus Jakarta Sans',sans-serif;">
-        <strong style="font-size:0.82rem;color:var(--primary-hover);">📜 SCRIPT HỘI THOẠI (聴解スクリプト)</strong>
-        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(d.script_ja).replace(/"/g, '&quot;')})">🔊 Đọc script</button>
+        <strong style="font-size:0.82rem;color:var(--primary-hover);">${ico('scroll')} SCRIPT HỘI THOẠI (聴解スクリプト)</strong>
+        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(d.script_ja).replace(/"/g, '&quot;')})">${ico('volume')} Đọc script</button>
       </div>${renderRuby(d.script_ja, false)}
     </div>
   ` : '';
   const expHtml = `
     <div class="exp-box ${isCorrect ? 'ok' : 'wrong'}">
-      <strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng'} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(correctOpt)})</strong>${d.explanation_vi ? '<br/>' + escHtml(d.explanation_vi) : ''}
+      <strong>${isCorrect ? `${ico('check-circle')} Chính xác!` : `${ico('x-circle')} Chưa đúng`} — Đáp án đúng: ${d.correct_index + 1} (${escHtml(correctOpt)})</strong>${d.explanation_vi ? '<br/>' + escHtml(d.explanation_vi) : ''}
     </div>
   `;
   return scriptHtml + expHtml;
@@ -4602,7 +4712,7 @@ function requestSubmitExam() {
       ? `Bạn vẫn còn ${unanswered} câu chưa chọn đáp án. Bạn có chắc muốn nộp bài ngay không?`
       : 'Bạn đã hoàn thành tất cả câu hỏi. Sẵn sàng xem điểm và giải thích chi tiết?',
     stats,
-    confirmText: '✔ Nộp bài ngay',
+    confirmText: 'Nộp bài ngay',
     confirmCls: 'btn-primary',
     onConfirm: submitExam,
   });
@@ -4613,7 +4723,7 @@ async function submitExam() {
   closeNavDrawer();
   const sideBtn = document.getElementById('submitSideBtn');
   const topBtn = document.getElementById('submitTopBtn');
-  if (sideBtn) { sideBtn.disabled = true; sideBtn.textContent = '⏳ Đang chấm điểm...'; }
+  if (sideBtn) { sideBtn.disabled = true; sideBtn.textContent = 'Đang chấm điểm...'; }
   if (topBtn) topBtn.disabled = true;
 
   try {
@@ -4658,7 +4768,7 @@ async function submitExam() {
           <div class="score-big">${gradeResult.correct_total} / ${gradeResult.total_questions} câu (${gradeResult.percent}%)</div>
           <div style="font-size:0.88rem;color:var(--muted);">Thời gian làm bài: <b>${usedStr}</b> · Ngưỡng đạt tham khảo: ≥ ${gradeResult.pass_score_percent}%</div>
         </div>
-        <span class="pass-pill ${gradeResult.passed ? 'pass' : 'fail'}">${gradeResult.passed ? '🎉 ĐẠT (合格)' : '📌 CHƯA ĐẠT (不合格)'}</span>
+        <span class="pass-pill ${gradeResult.passed ? 'pass' : 'fail'}">${gradeResult.passed ? `${ico('trophy')} ĐẠT (合格)` : `${ico('x-circle')} CHƯA ĐẠT (不合格)`}</span>
       </div>
       <div class="sec-scores">${secCards}</div>
     `;
@@ -4677,7 +4787,7 @@ async function submitExam() {
   } catch (e) {
     showError('Lỗi chấm điểm: ' + e.message);
   } finally {
-    if (sideBtn) { sideBtn.disabled = false; sideBtn.textContent = '✔ Nộp bài & Chấm điểm'; }
+    if (sideBtn) { sideBtn.disabled = false; sideBtn.innerHTML = `${ico('check')} Nộp bài &amp; Chấm điểm`; }
     if (topBtn) topBtn.disabled = false;
   }
 }
@@ -4930,7 +5040,7 @@ function onQzRangeChange() {
 async function fetchQzDeck() {
   stopMatchTimer();
   const ws = document.getElementById('qzWorkspace');
-  ws.innerHTML = '<div style="padding:36px;text-align:center;color:var(--muted);font-weight:600;">⏳ Đang tải bộ thẻ từ vựng...</div>';
+  ws.innerHTML = '<div style="padding:36px;text-align:center;color:var(--muted);font-weight:600;">Đang tải bộ thẻ từ vựng...</div>';
   try {
     const qs = new URLSearchParams({ type: 'deck', level: qzState.level, limit: '200' });
     if (qzState.from !== '' || qzState.to !== '') {
@@ -4942,7 +5052,7 @@ async function fetchQzDeck() {
     qzState.rawDeck = data.items || [];
     startQzModeSession();
   } catch (e) {
-    ws.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">⚠ ${escHtml(e.message)}</div>`;
+    ws.innerHTML = `<div style="padding:24px;text-align:center;color:var(--err);font-weight:600;">${ico('alert')} ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -4964,7 +5074,7 @@ function updateQzDeckStats() {
     ? ` · ${cfg.label} ${qzState.from === qzState.to ? qzState.from : `${qzState.from || qzState.to}→${qzState.to || qzState.from}`}`
     : '';
   document.getElementById('qzStatsText').textContent =
-    `JLPT ${qzState.level}${rangeStr}: Đã thuộc ${mastered}/${total} từ (${pct}%) · ★ ${starred} từ đánh sao`;
+    `JLPT ${qzState.level}${rangeStr}: Đã thuộc ${mastered}/${total} từ (${pct}%) · ${starred} từ đánh sao`;
   document.getElementById('qzProgressFill').style.width = `${pct}%`;
 }
 
@@ -4994,7 +5104,7 @@ function startQzModeSession(customCards = null) {
   if (!cards.length) {
     ws.innerHTML = `
       <div class="qz-card-box" style="text-align:center;">
-        <div style="font-size:2rem;margin-bottom:8px;">🎉</div>
+        <div class="ico-badge ok">${ico('trophy', 'ico-xl')}</div>
         <h3 style="margin:0 0 6px;">Không có thẻ nào trong bộ lọc này</h3>
         <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">Bạn đã thuộc hết hoặc chưa đánh sao từ nào. Hãy chuyển về <strong>Tất cả thẻ</strong> hoặc chọn phạm vi bài khác.</p>
         <button type="button" class="btn btn-primary" onclick="setQzFilter('all')">Xem tất cả thẻ</button>
@@ -5039,13 +5149,13 @@ function renderFlashcardView() {
     const stillCnt = qzState.stillPile.length;
     ws.innerHTML = `
       <div class="qz-done-card">
-        <div style="font-size:2.4rem;margin-bottom:6px;">${stillCnt === 0 ? '🏆' : '💪'}</div>
+        <div class="ico-badge ok">${ico(stillCnt === 0 ? 'trophy' : 'award', 'ico-xl')}</div>
         <h3 style="margin:0 0 6px;font-size:1.3rem;">Hoàn thành vòng thẻ ghi nhớ!</h3>
         <p style="margin:0 0 18px;color:var(--muted);">Đã thuộc: <strong style="color:var(--ok);">${qzState.knownRound}</strong> · Cần ôn lại: <strong style="color:var(--err);">${stillCnt}</strong></p>
         <div class="modal-actions">
-          ${stillCnt > 0 ? `<button type="button" class="btn btn-primary btn-lg" onclick="reviewStillCards()">🔁 Ôn lại ${stillCnt} thẻ chưa thuộc</button>` : ''}
-          <button type="button" class="btn btn-lg" onclick="startQzModeSession()">↻ Học lại bộ thẻ</button>
-          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('learn')">🎯 Chuyển sang Trắc nghiệm</button>
+          ${stillCnt > 0 ? `<button type="button" class="btn btn-primary btn-lg" onclick="reviewStillCards()">${ico('repeat')} Ôn lại ${stillCnt} thẻ chưa thuộc</button>` : ''}
+          <button type="button" class="btn btn-lg" onclick="startQzModeSession()">${ico('rotate-ccw')} Học lại bộ thẻ</button>
+          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('learn')">${ico('target')} Chuyển sang Trắc nghiệm</button>
         </div>
       </div>
     `;
@@ -5072,7 +5182,7 @@ function renderFlashcardView() {
          <div class="fc-example-box" onclick="event.stopPropagation()">
            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
              <div style="font-family:'Noto Sans JP',sans-serif;font-weight:600;">${renderRuby(card.exJaRuby || card.exJa, false)}</div>
-             <button type="button" class="icon-btn" style="padding:2px 6px;" onclick="speakJa(${JSON.stringify(card.exJa).replace(/"/g, '&quot;')})">🔊</button>
+             <button type="button" class="icon-btn" style="padding:2px 6px;" onclick="speakJa(${JSON.stringify(card.exJa).replace(/"/g, '&quot;')})">${ico('volume')}</button>
            </div>
            ${card.exVi ? `<div style="color:var(--muted);margin-top:3px;">${escHtml(card.exVi)}</div>` : ''}
          </div>
@@ -5089,7 +5199,7 @@ function renderFlashcardView() {
   ws.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.84rem;color:var(--muted);font-weight:700;">
       <span>Thẻ ${qzState.cardIdx + 1} / ${total}</span>
-      <span>✓ ${qzState.knownRound} · ✕ ${qzState.stillPile.length}</span>
+      <span>${ico('check')} ${qzState.knownRound} · ${ico('x')} ${qzState.stillPile.length}</span>
     </div>
 
     <div class="fc-scene" id="fcScene" onclick="flipFlashcard()">
@@ -5098,8 +5208,8 @@ function renderFlashcardView() {
           <div class="fc-top">
             <span class="lvl-pill lvl-${card.level}">${card.level}${card.lesson ? ` · ${cfg.label} ${card.lesson}` : ''}</span>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">🔊</button>
-              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${isStar ? '★' : '☆'}</button>
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">${ico('volume')}</button>
+              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${ico('star', isStar ? 'ico-fill' : '')}</button>
             </div>
           </div>
           <div class="fc-center">${frontMainHtml}</div>
@@ -5110,8 +5220,8 @@ function renderFlashcardView() {
           <div class="fc-top">
             <span class="lvl-pill lvl-${card.level}">ĐÁP ÁN</span>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">🔊</button>
-              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${isStar ? '★' : '☆'}</button>
+              <button type="button" class="icon-btn" title="Nghe phát âm" onclick="event.stopPropagation();speakJa(${JSON.stringify(wordSpeak).replace(/"/g, '&quot;')})">${ico('volume')}</button>
+              <button type="button" class="star-btn ${isStar ? 'starred' : ''}" onclick="toggleQzStar('${card.id}', event)">${ico('star', isStar ? 'ico-fill' : '')}</button>
             </div>
           </div>
           <div class="fc-center">${backMainHtml}</div>
@@ -5121,15 +5231,15 @@ function renderFlashcardView() {
     </div>
 
     <div class="fc-rate-row">
-      <button type="button" class="fc-rate-btn still" onclick="rateFlashcard(false)">✕ Đang học (←)</button>
-      <button type="button" class="fc-rate-btn know" onclick="rateFlashcard(true)">✓ Đã thuộc (→)</button>
+      <button type="button" class="fc-rate-btn still" onclick="rateFlashcard(false)">${ico('x')} Đang học (←)</button>
+      <button type="button" class="fc-rate-btn know" onclick="rateFlashcard(true)">${ico('check')} Đã thuộc (→)</button>
     </div>
 
     <div class="fc-tools-row">
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm" onclick="shuffleFlashcards()">🔀 Trộn thẻ</button>
-        <button type="button" class="btn btn-sm" onclick="toggleQzFrontLang()">⇄ Mặt trước: ${frontIsJp ? 'Tiếng Nhật' : 'Tiếng Việt'}</button>
-        <button type="button" class="btn btn-sm ${qzState.autoSpeak ? 'btn-primary' : ''}" onclick="toggleQzAutoSpeak()">🔊 Tự đọc: ${qzState.autoSpeak ? 'Bật' : 'Tắt'}</button>
+        <button type="button" class="btn btn-sm" onclick="shuffleFlashcards()">${ico('shuffle')} Trộn thẻ</button>
+        <button type="button" class="btn btn-sm" onclick="toggleQzFrontLang()">${ico('swap')} Mặt trước: ${frontIsJp ? 'Tiếng Nhật' : 'Tiếng Việt'}</button>
+        <button type="button" class="btn btn-sm ${qzState.autoSpeak ? 'btn-primary' : ''}" onclick="toggleQzAutoSpeak()">${ico('volume')} Tự đọc: ${qzState.autoSpeak ? 'Bật' : 'Tắt'}</button>
       </div>
       <button type="button" class="btn btn-sm" ${qzState.cardIdx === 0 ? 'disabled' : ''} onclick="prevFlashcard()">← Thẻ trước</button>
     </div>
@@ -5242,12 +5352,12 @@ function renderLearnView() {
   if (!qzState.learnQueue.length) {
     ws.innerHTML = `
       <div class="qz-done-card">
-        <div style="font-size:2.4rem;margin-bottom:6px;">🎯</div>
+        <div class="ico-badge ok">${ico('target', 'ico-xl')}</div>
         <h3 style="margin:0 0 6px;">Xuất sắc! Bạn đã nắm vững cả ${qzState.learnTotal} từ!</h3>
         <p style="margin:0 0 18px;color:var(--muted);">Tất cả các từ trong vòng học này đã được đánh dấu Đã thuộc.</p>
         <div class="modal-actions">
-          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">🔁 Luyện vòng mới</button>
-          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('match')">🧩 Chơi Ghép thẻ</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">${ico('repeat')} Luyện vòng mới</button>
+          <button type="button" class="btn btn-soft btn-lg" onclick="setQzMode('match')">${ico('grid')} Chơi Ghép thẻ</button>
         </div>
       </div>
     `;
@@ -5261,12 +5371,12 @@ function renderLearnView() {
   ws.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.84rem;color:var(--muted);font-weight:700;">
       <span>Hoàn thành: ${qzState.learnDone} / ${qzState.learnTotal} (${pct}%)</span>
-      <span>🔥 Chuỗi đúng: ${qzState.learnStreak}</span>
+      <span>${ico('flame')} Chuỗi đúng: ${qzState.learnStreak}</span>
     </div>
     <div class="qz-card-box">
       <div class="fc-top">
         <span class="lvl-pill lvl-${cur.level}">${cur.level}${cur.lesson ? ` · Bài ${cur.lesson}` : ''}</span>
-        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(speakTxt).replace(/"/g, '&quot;')})">🔊 Nghe</button>
+        <button type="button" class="icon-btn" onclick="speakJa(${JSON.stringify(speakTxt).replace(/"/g, '&quot;')})">${ico('volume')} Nghe</button>
       </div>
       <div class="qz-learn-prompt">
         <div class="fc-main-jp">${cur.kanji ? renderRuby(cur.kanjiRuby || cur.kanji, false) : escHtml(cur.kana)}</div>
@@ -5317,7 +5427,7 @@ function answerLearn(optIdx) {
 
   document.getElementById('qzLearnFb').innerHTML = `
     <div class="exp-box ${ok ? 'ok' : 'wrong'}" style="margin-top:0;">
-      <strong>${ok ? '✅ Chính xác!' : '❌ Chưa đúng — Sẽ hỏi lại từ này sau 3 câu!'}</strong><br/>
+      <strong>${ok ? `${ico('check-circle')} Chính xác!` : `${ico('x-circle')} Chưa đúng — Sẽ hỏi lại từ này sau 3 câu!`}</strong><br/>
       ${escHtml(cur.kanji || cur.kana)}${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}: <strong>${escHtml(cur.meaning)}</strong>
       ${cur.exJa ? `<div style="margin-top:5px;font-family:'Noto Sans JP',sans-serif;">${renderRuby(cur.exJaRuby || cur.exJa, false)}${cur.exVi ? ` — ${escHtml(cur.exVi)}` : ''}</div>` : ''}
     </div>
@@ -5377,12 +5487,12 @@ function renderMatchView() {
     }
     ws.innerHTML = `
       <div class="qz-done-card">
-        <div style="font-size:2.5rem;margin-bottom:6px;">⚡</div>
+        <div class="ico-badge ok">${ico('zap', 'ico-xl')}</div>
         <h3 style="margin:0 0 6px;">Hoàn thành trong ${finalSec} giây!</h3>
-        <p style="margin:0 0 18px;color:var(--muted);">${isNewBest ? '🏆 Kỷ lục mới của bạn ở phạm vi này!' : `🏆 Kỷ lục nhanh nhất: ${best} giây`}</p>
+        <p style="margin:0 0 18px;color:var(--muted);">${isNewBest ? `${ico('trophy')} Kỷ lục mới của bạn ở phạm vi này!` : `${ico('trophy')} Kỷ lục nhanh nhất: ${best} giây`}</p>
         <div class="modal-actions">
-          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">⚡ Chơi ván mới</button>
-          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">🃏 Về thẻ ghi nhớ</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">${ico('zap')} Chơi ván mới</button>
+          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">${ico('layers')} Về thẻ ghi nhớ</button>
         </div>
       </div>
     `;
@@ -5391,9 +5501,9 @@ function renderMatchView() {
 
   ws.innerHTML = `
     <div class="qz-match-head">
-      <span style="font-weight:800;font-size:0.95rem;">⏱ <span id="qzMatchClock">${qzState.matchElapsed.toFixed(1)}s</span></span>
-      <span style="font-size:0.84rem;color:var(--muted);font-weight:700;">Đã ghép: ${qzState.matchMatchedCount} / ${totalPairs}${best ? ` · 🏆 Kỷ lục: ${best}s` : ''}</span>
-      <button type="button" class="btn btn-sm" onclick="startQzModeSession()">🔀 Ván mới</button>
+      <span style="font-weight:800;font-size:0.95rem;">${ico('clock')} <span id="qzMatchClock">${qzState.matchElapsed.toFixed(1)}s</span></span>
+      <span style="font-size:0.84rem;color:var(--muted);font-weight:700;">Đã ghép: ${qzState.matchMatchedCount} / ${totalPairs}${best ? ` · ${ico('trophy')} Kỷ lục: ${best}s` : ''}</span>
+      <button type="button" class="btn btn-sm" onclick="startQzModeSession()">${ico('shuffle')} Ván mới</button>
     </div>
     <div class="qz-match-grid">
       ${qzState.matchTiles.map((t, i) => `
@@ -5457,12 +5567,12 @@ function renderWriteView() {
     const pct = Math.round((qzState.writeCorrect / Math.max(1, total)) * 100);
     ws.innerHTML = `
       <div class="qz-done-card">
-        <div style="font-size:2.4rem;margin-bottom:6px;">⌨</div>
+        <div class="ico-badge ok">${ico('keyboard', 'ico-xl')}</div>
         <h3 style="margin:0 0 6px;">Hoàn thành bài kiểm tra gõ từ!</h3>
         <p style="margin:0 0 18px;color:var(--muted);">Đúng <strong>${qzState.writeCorrect} / ${total}</strong> từ (${pct}%).</p>
         <div class="modal-actions">
-          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">🔁 Luyện lại</button>
-          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">🃏 Về thẻ ghi nhớ</button>
+          <button type="button" class="btn btn-primary btn-lg" onclick="startQzModeSession()">${ico('repeat')} Luyện lại</button>
+          <button type="button" class="btn btn-lg" onclick="setQzMode('cards')">${ico('layers')} Về thẻ ghi nhớ</button>
         </div>
       </div>
     `;
@@ -5478,7 +5588,7 @@ function renderWriteView() {
   ws.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.84rem;color:var(--muted);font-weight:700;">
       <span>Câu ${qzState.writeIdx + 1} / ${total}</span>
-      <span>✓ Đúng: ${qzState.writeCorrect}</span>
+      <span>${ico('check')} Đúng: ${qzState.writeCorrect}</span>
     </div>
     <div class="qz-card-box">
       <div class="fc-top">
@@ -5493,8 +5603,8 @@ function renderWriteView() {
       <form onsubmit="event.preventDefault();checkWriteAnswer();" style="display:flex;flex-direction:column;gap:10px;">
         <input type="text" id="qzWriteInput" class="qz-write-input" placeholder="Nhập Hiragana hoặc Kanji..." autocomplete="off" />
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;" id="qzWriteActions">
-          <button type="submit" class="btn btn-primary">✔ Kiểm tra</button>
-          <button type="button" class="btn" onclick="showWriteHint()">💡 Gợi ý chữ đầu</button>
+          <button type="submit" class="btn btn-primary">${ico('check')} Kiểm tra</button>
+          <button type="button" class="btn" onclick="showWriteHint()">${ico('sparkles')} Gợi ý chữ đầu</button>
           <button type="button" class="btn" onclick="skipWriteQuestion()">Bỏ qua →</button>
         </div>
       </form>
@@ -5537,7 +5647,7 @@ function checkWriteAnswer() {
   document.getElementById('qzWriteActions').innerHTML = `<button type="button" class="btn btn-primary" onclick="nextWriteQuestion()">Tiếp theo (Enter) →</button>`;
   document.getElementById('qzWriteFb').innerHTML = `
     <div class="exp-box ${ok ? 'ok' : 'wrong'}" style="margin-top:0;">
-      <strong>${ok ? '✅ Chính xác!' : '❌ Chưa khớp'}</strong> — Đáp án: <strong>${escHtml(cur.kanji || cur.kana)}</strong>${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}
+      <strong>${ok ? `${ico('check-circle')} Chính xác!` : `${ico('x-circle')} Chưa khớp`}</strong> — Đáp án: <strong>${escHtml(cur.kanji || cur.kana)}</strong>${cur.kanji && cur.kana ? ` (${escHtml(cur.kana)})` : ''}
     </div>
   `;
 }
